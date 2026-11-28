@@ -62,3 +62,8 @@ npm run build
 ~~~
 
 Production-এ config.settings.production, PostgreSQL credentials, DJANGO_SECRET_KEY ও DJANGO_ALLOWED_HOSTS সেট করুন। HTTPS origin থেকে React build serve করুন এবং /api/ Django-তে route করুন। SPA routes-এর জন্য index.html fallback দিন। যদি HTTPS trusted proxy-তে terminate হয়, proxy inbound X-Forwarded-Proto প্রতিস্থাপন করার পর DJANGO_TRUST_HTTPS_PROXY=1 সেট করুন।
+
+## Module guides
+
+- [Academic Setup and Student Information System](backend/SIS.md)
+- [Database schema and workflow APIs](backend/SCHEMA.md)

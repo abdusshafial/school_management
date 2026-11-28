@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { FileText, Pencil, Plus, Search } from 'lucide-react'
+import { FileText, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider'
-import { listRecords } from '../../services/api/client'
+import { apiRequest, listRecords } from '../../services/api/client'
 import Dialog from '../ui/Dialog'
 import { Feedback, Loading } from './Feedback'
 import RecordForm from './RecordForm'
@@ -18,18 +18,25 @@ function Records({ resource }) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
+  const [filters, setFilters] = useState({})
   const [revision, reload] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [editor, edit] = useState(null)
   const [details, showDetails] = useState(null)
+  const [removing, setRemoving] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const Filters = resource.filters
   const canWrite = resource.write?.includes(user.role)
+
+  const showActions = (canWrite && (resource.edit !== false || resource.removable)) || resource.details
 
   useEffect(() => {
     const controller = new AbortController()
     setResult(null)
     setError('')
-    const params = { page, page_size: pageSize, search: query }
+    const params = { page, page_size: pageSize, search: query, ...filters }
     const request = resource.list ? resource.list(params, controller.signal) : listRecords(resource.path, params, controller.signal)
     request.then(data => {
       if (!controller.signal.aborted) setResult(data)
@@ -37,7 +44,7 @@ function Records({ resource }) {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [page, query, resource, revision])
+  }, [page, query, filters, resource, revision])
 
   function submitSearch(event) {
     event.preventDefault()
@@ -45,27 +52,45 @@ function Records({ resource }) {
     setQuery(search.trim())
   }
 
+  async function deleteRecord() {
+    setDeleteError('')
+    setDeleting(true)
+    try {
+      await apiRequest(resource.path + removing.id + '/', { method: 'DELETE' })
+      if (page > 1 && result?.results.length === 1) setPage(page - 1)
+      reload(value => value + 1)
+      setRemoving(null)
+    } catch (error) {
+      setDeleteError(error.message)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return <section className="panel records-panel" aria-label={resource.title}>
     <div className="panel-heading">
       <div><h2>{resource.title}</h2>{result && <p>{result.count.toLocaleString()} {result.count === 1 ? 'record' : 'records'}</p>}</div>
       <div className="record-actions">
         {resource.search && <form className="search" role="search" onSubmit={submitSearch}>
-          <input type="search" aria-label="Search students" placeholder="Search by name or ID" value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
+          <input type="search" aria-label={resource.searchLabel ?? "Search " + resource.title.toLowerCase()} placeholder={resource.searchPlaceholder ?? "Search records"} value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
           <button className="icon-button" aria-label="Search"><Search size={18} /></button>
         </form>}
         {canWrite && <button className="button primary" onClick={() => edit({})}><Plus size={18} />Add {resource.singular}</button>}
       </div>
     </div>
+    {Filters && <Filters value={filters} change={value => { setFilters(value); setPage(1) }} />}
     {error ? <Feedback message={error} action={() => reload(value => value + 1)} /> : !result ? <Loading /> :
-      result.results.length === 0 ? <div className="empty"><FileText size={24} />{query ? 'No records match your search.' : 'No records yet.'}</div> :
+      result.results.length === 0 ? <div className="empty"><FileText size={24} />{query || Object.values(filters).some(Boolean) ? 'No records match your filters.' : 'No records yet.'}</div> :
         <>
           <div className="table-scroll"><table>
-            <thead><tr>{resource.columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}{(canWrite && resource.edit !== false || resource.details) && <th scope="col">Actions</th>}</tr></thead>
+            <thead><tr>{resource.columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}{showActions && <th scope="col">Actions</th>}</tr></thead>
             <tbody>{result.results.map(row => <tr key={row.id}>
               {resource.columns.map(column => <td key={column.key}>{column.render ? column.render(row) : row[column.key] ?? '—'}</td>)}
-              {(canWrite && resource.edit !== false || resource.details) && <td>
+              {showActions && <td>
                 {resource.details && <button className="button text-button" onClick={() => showDetails(row)}>{resource.detailsLabel ?? 'View'}</button>}
                 {canWrite && resource.edit !== false && <button className="button text-button" onClick={() => edit({ record: row })}><Pencil size={15} />Edit</button>}
+                {canWrite && resource.removable && <button className="button text-button delete-action"
+                  onClick={() => { setDeleteError(''); setRemoving(row) }}><Trash2 size={15} />Delete</button>}
               </td>}
             </tr>)}</tbody>
           </table></div>
@@ -76,6 +101,16 @@ function Records({ resource }) {
           </div>
         </>}
     {editor && <RecordForm resource={resource} record={editor.record} close={() => edit(null)} saved={() => { edit(null); reload(value => value + 1) }} />}
+    {removing && <Dialog title={'Delete ' + resource.singular} close={() => { if (!deleting) setRemoving(null) }}>
+      <div className="record-form">
+        <p>Delete <strong>{removing.full_name ?? removing.label ?? removing.name}</strong>? This action is permanent.</p>
+        {deleteError && <Feedback message={deleteError} />}
+        <div className="dialog-actions">
+          <button className="button secondary" disabled={deleting} onClick={() => setRemoving(null)}>Cancel</button>
+          <button className="button primary" disabled={deleting} onClick={deleteRecord}>{deleting ? 'Deleting…' : 'Delete record'}</button>
+        </div>
+      </div>
+    </Dialog>}
     {details && <Dialog title={resource.detailsTitle ?? details.title} close={() => showDetails(null)}>
       {typeof resource.details === 'function' ? resource.details(details) : <div className="notice-content">{details.body}</div>}
     </Dialog>}

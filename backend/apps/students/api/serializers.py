@@ -5,11 +5,20 @@ from rest_framework.validators import UniqueValidator
 from apps.accounts.models import PortalRole, User
 
 from apps.academic.models import Section
+from common.query import RecordIdField, SearchQuery
 
 from ..models import Enrollment, Promotion, Student
 
 
+class StudentListQuery(SearchQuery):
+    class_id = RecordIdField(required=False)
+    section_id = RecordIdField(required=False)
+    year_id = RecordIdField(required=False)
+    active = serializers.BooleanField(required=False)
+
+
 class StudentSerializer(serializers.ModelSerializer):
+    placement = serializers.JSONField(read_only=True, allow_null=True)
     user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(role=User.Role.STUDENT, is_active=True, is_superuser=False),
         allow_null=True,
@@ -24,7 +33,7 @@ class StudentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Student
-        fields = ("id", "student_number", "full_name", "date_of_birth", "is_active", "user", "guardians")
+        fields = ("id", "student_number", "full_name", "date_of_birth", "is_active", "user", "guardians", "placement")
 
     def validate_date_of_birth(self, date):
         if date and date > timezone.localdate():
@@ -74,3 +83,14 @@ class PromotionRequestSerializer(serializers.Serializer):
     joined_on = serializers.DateField()
     decision = serializers.ChoiceField(choices=Promotion.Decision.choices)
     remarks = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+
+
+class BulkPromotionRequestSerializer(PromotionRequestSerializer):
+    enrollment_ids = serializers.ListField(
+        child=RecordIdField(), allow_empty=False, max_length=100
+    )
+
+    def validate_enrollment_ids(self, ids):
+        if len(set(ids)) != len(ids):
+            raise serializers.ValidationError("Include each enrollment only once.")
+        return ids

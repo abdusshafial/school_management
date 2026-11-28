@@ -63,7 +63,7 @@ class Enrollment(models.Model):
             raise ValidationError({"joined_on": "The enrollment cannot predate the admission."})
 
     def __str__(self):
-        return f"{self.student} � {self.section}"
+        return f"{self.student} · {self.section}"
 
 
 class StudentGuardian(models.Model):

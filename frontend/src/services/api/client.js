@@ -12,6 +12,7 @@ export class ApiError extends Error {
     super(messageFor(data) || (status >= 500 ? 'The service is temporarily unavailable.' : 'The request failed.'))
     this.status = status
     this.code = data?.code
+    this.data = data
   }
 }
 

@@ -1,6 +1,7 @@
 import ModuleLayout from '../../components/shared/ModuleLayout'
 import { StudentLink } from '../../components/shared/RecordsPage'
-import { dateLabel } from '../../components/shared/format'
+import StudentFilters from '../../features/students/components/StudentFilters'
+import { dateLabel, schoolDate } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
 import { office } from '../../routes/navigation'
 import { listStudents } from '../../services/api/students.api'
@@ -11,16 +12,29 @@ export default function StudentsPage() {
     tabs={[['directory', 'Directory'], ['enrollments', 'Enrollments']]} />
 }
 
+function validateStudent(values) {
+  const errors = {}
+  if (!values.student_number.trim()) errors.student_number = 'Enter a student ID.'
+  if (!values.full_name.trim()) errors.full_name = 'Enter the student’s name.'
+  if (values.date_of_birth && values.date_of_birth > schoolDate()) errors.date_of_birth = 'Use today or an earlier date.'
+  return errors
+}
+
 const active = field('is_active', 'Active', { type: 'boolean', default: true })
 const status = column('is_active', 'Status', row => <Status tone={row.is_active ? 'positive' : 'neutral'}>{row.is_active ? 'Active' : 'Inactive'}</Status>)
 
 export const studentRecords = {
   directory: {
-    path: 'students/', title: 'Student directory', singular: 'student', search: true, write: office, list: listStudents,
-    columns: [column('student_number', 'Student ID'), column('full_name', 'Name', row => <StudentLink student={row} />), status],
+    path: 'students/', title: 'Student directory', singular: 'student', search: true, searchLabel: 'Search students', searchPlaceholder: 'Search by name or ID',
+    write: office, list: listStudents, filters: StudentFilters, removable: true,
+    validate: validateStudent, partialUpdate: true,
+    columns: [column('student_number', 'Student ID'), column('full_name', 'Name', row => <StudentLink student={row} />),
+      column('placement_class', 'Class', row => row.placement?.class_name ?? '—'),
+      column('placement_section', 'Section', row => row.placement?.section_name ?? '—'),
+      column('placement_year', 'School year', row => row.placement?.year_name ?? '—'), status],
     fields: [
-      field('student_number', 'Student ID', { maxLength: 30 }), field('full_name', 'Full name', { maxLength: 150 }),
-      field('date_of_birth', 'Date of birth', { type: 'date', required: false }),
+      field('student_number', 'Student ID', { maxLength: 30, trim: true }), field('full_name', 'Full name', { maxLength: 150, trim: true }),
+      field('date_of_birth', 'Date of birth', { type: 'date', required: false, max: schoolDate }),
       reference('user', 'Student account', 'auth/directory/', { query: { role: 'student' }, required: false }),
       field('guardians', 'Guardian accounts', { type: 'multi', from: 'auth/directory/', query: { role: 'guardian' }, required: false }),
       active,

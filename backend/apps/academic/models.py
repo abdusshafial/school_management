@@ -47,7 +47,7 @@ class Section(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.grade} {self.name} � {self.year}"
+        return f"{self.grade} {self.name} · {self.year}"
 
 
 class Subject(models.Model):

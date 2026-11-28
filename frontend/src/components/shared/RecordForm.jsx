@@ -17,6 +17,8 @@ function requestValue(field, value) {
   if (field.type === 'multi') return value.map(Number)
   if (field.type === 'datetime-local') return value ? value + ':00+06:00' : null
   if (field.type === 'date' && !value) return null
+  if ((field.emptyAsNull || (field.type === 'number' && field.required === false)) && !value.trim()) return null
+  if (field.trim) return value.trim()
   return value
 }
 
@@ -27,6 +29,7 @@ export default function RecordForm({ resource, record, close, saved }) {
   const [attempt, retry] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
@@ -49,19 +52,33 @@ export default function RecordForm({ resource, record, close, saved }) {
 
   function setValue(key, value) {
     setValues(previous => ({ ...previous, [key]: value }))
+    setFieldErrors(previous => previous[key] ? { ...previous, [key]: undefined } : previous)
   }
 
   async function submit(event) {
     event.preventDefault()
-    setPending(true)
     setSaveError('')
+    const invalid = resource.validate?.(values) ?? {}
+    setFieldErrors(invalid)
+    if (Object.keys(invalid).length) return
     const path = record ? resource.path + record.id + '/' : resource.path
-    const body = Object.fromEntries(fields.map(field => [field.key, requestValue(field, values[field.key])]))
+    const changed = fields.filter(field => !record || !resource.partialUpdate ||
+      JSON.stringify(requestValue(field, values[field.key])) !== JSON.stringify(requestValue(field, initialValue(field, record))))
+    if (changed.length === 0) {
+      close()
+      return
+    }
+    const body = Object.fromEntries(changed.map(field => [field.key, requestValue(field, values[field.key])]))
+    setPending(true)
     try {
       await apiRequest(path, { method: record ? 'PATCH' : 'POST', body })
       saved()
     } catch (error) {
-      setSaveError(error.message)
+      const errors = resource.validate && error.status === 400 ? Object.fromEntries(
+        fields.flatMap(({ key }) => typeof error.data?.[key]?.[0] === 'string' ? [[key, error.data[key][0]]] : [])
+      ) : {}
+      setFieldErrors(errors)
+      if (!Object.keys(errors).length || error.data?.non_field_errors) setSaveError(error.message)
       setPending(false)
     }
   }
@@ -70,7 +87,7 @@ export default function RecordForm({ resource, record, close, saved }) {
     {loadError ? <Feedback message={loadError} action={() => retry(value => value + 1)} /> : options === null ? <Loading label="Loading form…" /> :
       <form className="record-form" onSubmit={submit}>
         <div className="form-grid">
-          {fields.map(field => <FormField key={field.key} field={field} value={values[field.key]} options={options[field.key]} change={setValue} />)}
+          {fields.map(field => <FormField key={field.key} field={field} value={values[field.key]} options={options[field.key]} change={setValue} error={fieldErrors[field.key]} />)}
         </div>
         {saveError && <Feedback message={saveError} />}
         <div className="dialog-actions">
@@ -81,18 +98,20 @@ export default function RecordForm({ resource, record, close, saved }) {
   </Dialog>
 }
 
-function FormField({ field, value, options, change }) {
+function FormField({ field, value, options, change, error }) {
   const { key, label, type = 'text', required = true } = field
-  if (type === 'boolean') return <label className="checkbox-label"><input type="checkbox" checked={value} onChange={event => change(key, event.target.checked)} />{label}</label>
-  if (type === 'textarea') return <label className="wide-field">{label}<textarea rows={5} maxLength={field.maxLength} value={value} required={required} onChange={event => change(key, event.target.value)} /></label>
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': key + '-error' } : {}
+  const feedback = error && <small className="field-error" id={key + '-error'} role="alert">{error}</small>
+  if (type === 'boolean') return <label className="checkbox-label"><input type="checkbox" checked={value} {...invalid} onChange={event => change(key, event.target.checked)} />{label}{feedback}</label>
+  if (type === 'textarea') return <label className="wide-field">{label}<textarea {...invalid} rows={5} maxLength={field.maxLength} value={value} required={required} onChange={event => change(key, event.target.value)} />{feedback}</label>
   if (type === 'select' || type === 'reference' || type === 'multi') {
     const multiple = type === 'multi'
-    return <label>{label}<select value={value} multiple={multiple} required={required && !multiple}
+    return <label>{label}<select {...invalid} value={value} multiple={multiple} required={required && !multiple}
       onChange={event => change(key, multiple ? Array.from(event.target.selectedOptions, option => option.value) : event.target.value)}>
       {!multiple && <option value="">{required ? 'Select an option' : 'None'}</option>}
       {(options ?? field.options ?? []).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-    </select>{multiple && <small>Hold Ctrl or Command to select more than one.</small>}</label>
+    </select>{multiple && <small>Hold Ctrl or Command to select more than one.</small>}{feedback}</label>
   }
-  return <label>{label}<input type={type} value={value} required={required} maxLength={field.maxLength} step={field.step}
-    min={field.min} onChange={event => change(key, event.target.value)} />{type === 'datetime-local' && <small>Dhaka time</small>}</label>
+  return <label>{label}<input {...invalid} type={type} value={value} required={required} maxLength={field.maxLength} step={field.step}
+    min={field.min} max={typeof field.max === 'function' ? field.max() : field.max} onChange={event => change(key, event.target.value)} />{type === 'datetime-local' && <small>Dhaka time</small>}{feedback}</label>
 }
