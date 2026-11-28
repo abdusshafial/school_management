@@ -1,0 +1,59 @@
+import ModuleLayout from '../../components/shared/ModuleLayout'
+import { currency, dateLabel } from '../../components/shared/format'
+import Status from '../../components/ui/Status'
+import { finance } from '../../routes/navigation'
+import { column, enrollmentName, field, option, reference } from '../fields'
+
+export default function FeesPage() {
+  return <ModuleLayout title="Fees" description="Review invoices, balances and recorded payments."
+    tabs={[['invoices', 'Invoices'], ['payments', 'Payments']]} />
+}
+
+const money = (key, label) => column(key, label, row => currency(row[key]))
+const methodOptions = [option('cash', 'Cash'), option('bank', 'Bank transfer'), option('mobile', 'Mobile banking')]
+const amount = { type: 'number', step: '0.01', min: '0.01' }
+
+export const feeRecords = {
+  invoices: {
+    path: 'fees/invoices/', title: 'Invoices', singular: 'invoice', write: finance,
+    columns: [
+      column('reference', 'Invoice'), column('student_name', 'Student'), column('description', 'Description'),
+      column('due_on', 'Due date', row => dateLabel(row.due_on)), money('total', 'Total'), money('paid', 'Paid'),
+      column('balance', 'Balance', row => <Status tone={Number(row.balance) > 0 ? 'warning' : 'positive'}>{currency(row.balance)}</Status>),
+    ],
+    fields: [
+      field('reference', 'Invoice reference', { maxLength: 40, fixed: true }),
+      reference('enrollment', 'Enrollment', 'enrollments/', { labelFor: enrollmentName, fixed: true }),
+      field('description', 'Description', { maxLength: 160 }),
+      field('total', 'Total (BDT)', { ...amount, fixed: true }), field('due_on', 'Due date', { type: 'date' }),
+    ],
+  },
+  payments: {
+    path: 'fees/payments/', title: 'Payments', singular: 'payment', write: finance, edit: false,
+    detailsTitle: 'Payment receipt', detailsLabel: 'Receipt', details: payment => <PaymentReceipt payment={payment} />,
+    columns: [
+      column('reference', 'Payment reference'), column('invoice_reference', 'Invoice'), money('amount', 'Amount'),
+      column('received_on', 'Received', row => dateLabel(row.received_on)),
+      column('method', 'Method', row => methodOptions.find(item => item.value === row.method)?.label),
+    ],
+    fields: [
+      reference('invoice', 'Invoice', 'fees/invoices/'),
+      field('reference', 'Payment reference', { maxLength: 50 }), field('amount', 'Amount (BDT)', amount),
+      field('received_on', 'Received', { type: 'date' }), field('method', 'Payment method', { type: 'select', options: methodOptions }),
+    ],
+  },
+}
+
+function PaymentReceipt({ payment }) {
+  return <div className="receipt">
+    <dl>
+      <dt>Reference</dt><dd>{payment.reference}</dd>
+      <dt>Invoice</dt><dd>{payment.invoice_reference}</dd>
+      <dt>Student</dt><dd>{payment.student_name}</dd>
+      <dt>Received</dt><dd>{dateLabel(payment.received_on)}</dd>
+      <dt>Method</dt><dd>{methodOptions.find(item => item.value === payment.method)?.label}</dd>
+      <dt>Amount</dt><dd>{currency(payment.amount)}</dd>
+    </dl>
+    <button className="button primary" onClick={() => window.print()}>Print receipt</button>
+  </div>
+}

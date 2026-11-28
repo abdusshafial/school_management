@@ -1,0 +1,45 @@
+import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { Feedback, Loading } from '../../components/shared/Feedback'
+import { useAuth } from '../../context/AuthProvider'
+
+export default function LoginPage() {
+  const auth = useAuth()
+  const location = useLocation()
+  const [visible, setVisible] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const destination = location.state?.from
+  if (auth.phase === 'authenticated') return <Navigate to={destination ?? '/'} replace />
+  if (auth.phase === 'loading') return <Loading label="Checking your session…" />
+  if (auth.phase === 'unavailable') return <Feedback message={auth.message} action={() => auth.restore()} />
+
+  async function submit(event) {
+    event.preventDefault()
+    const { username, password } = Object.fromEntries(new FormData(event.currentTarget))
+    setPending(true)
+    setError('')
+    try {
+      await auth.signIn({ username: username.trim(), password })
+    } catch (failure) {
+      setError(failure.status === 401 ? 'Check your username and password.' : failure.message)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return <div className="auth-form">
+    <h1>Sign in</h1>
+    <p>Use the account provided by your school.</p>
+    <form onSubmit={submit}>
+      <label>Username<input name="username" autoComplete="username" required /></label>
+      <label>Password<span className="password-field">
+        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required />
+        <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+      </span></label>
+      {error && <Feedback message={error} />}
+      <button className="button primary" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
+    </form>
+  </div>
+}
