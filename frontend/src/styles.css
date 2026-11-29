@@ -165,6 +165,10 @@ tbody tr:hover { background: #f8fbf9; }
 .checkbox-label { display: flex; align-items: center; gap: .55rem; min-height: 2.25rem; grid-column: 1 / -1; }
 .wide-field { grid-column: 1 / -1; }
 .dialog-actions { display: flex; justify-content: end; gap: .5rem; }
+.admission-photo { width: 7.5rem; height: 7.5rem; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; }
+.admission-details { margin: 0; }
+.admission-details dt { color: var(--muted); font-size: .87rem; }
+.admission-details dd { margin: .25rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .notice-content { padding: 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .receipt { padding: 1.15rem; }
 .receipt dl { display: grid; grid-template-columns: max-content 1fr; gap: .65rem 1.15rem; margin: 0 0 1.15rem; }

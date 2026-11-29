@@ -102,6 +102,54 @@ class Admission(models.Model):
         return f"{self.admission_no} · {self.student}"
 
 
+class AdmissionIntake(models.Model):
+    year = models.ForeignKey("academic.SchoolYear", on_delete=models.PROTECT)
+    class_level = models.ForeignKey("academic.ClassLevel", on_delete=models.PROTECT)
+    is_open = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ("-year__starts_on", "class_level__name", "id")
+        constraints = [
+            models.UniqueConstraint(fields=("year", "class_level"), name="unique_admission_intake"),
+        ]
+
+    def __str__(self):
+        return f"{self.year} / {self.class_level}"
+
+
+class AdmissionApplication(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        VERIFIED = "verified", "Verified"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    TRANSITIONS = {
+        Status.PENDING: (Status.VERIFIED, Status.REJECTED),
+        Status.VERIFIED: (Status.APPROVED, Status.REJECTED),
+    }
+
+    intake = models.ForeignKey(AdmissionIntake, on_delete=models.PROTECT)
+    full_name = models.CharField(max_length=150)
+    date_of_birth = models.DateField()
+    photo = models.BinaryField()
+    photo_content_type = models.CharField(max_length=10)
+    identity_number = models.CharField(max_length=40)
+    guardian_name = models.CharField(max_length=150)
+    guardian_phone = models.CharField(max_length=30)
+    address = models.TextField(max_length=500)
+    previous_school = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-submitted_at", "-id")
+
+    @property
+    def next_statuses(self):
+        return self.TRANSITIONS.get(self.status, ())
+
+
 class Promotion(models.Model):
     class Decision(models.TextChoices):
         PROMOTED = "promoted", "Promoted"

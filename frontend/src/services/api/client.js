@@ -43,7 +43,8 @@ tabChannel?.addEventListener('message', event => {
   if (event.data === 'logout' || event.data === 'signed-in') clearSession()
 })
 
-async function fetchJson(path, { body, headers, token, ...options } = {}) {
+async function fetchJson(path, { body, headers, token, responseType, ...options } = {}) {
+  const multipart = body instanceof FormData
   let response
   try {
     response = await fetch(base + path, {
@@ -51,16 +52,17 @@ async function fetchJson(path, { body, headers, token, ...options } = {}) {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(body === undefined || multipart ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: multipart ? body : JSON.stringify(body),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError(0, { detail: 'Could not connect. Check your connection and try again.' })
   }
+  if (response.ok && responseType === 'blob') return response.blob()
   const data = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null
   if (!response.ok) throw new ApiError(response.status, data)
   return data

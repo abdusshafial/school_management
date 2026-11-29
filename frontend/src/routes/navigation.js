@@ -1,4 +1,4 @@
-import { Bell, BookOpen, CalendarCheck, ClipboardList, GraduationCap, LayoutGrid, ReceiptText } from 'lucide-react'
+import { Bell, BookOpen, CalendarCheck, ClipboardList, FilePlus, GraduationCap, LayoutGrid, ReceiptText } from 'lucide-react'
 
 export const office = ['admin', 'registrar']
 export const teachers = [...office, 'teacher']
@@ -12,6 +12,7 @@ export const accountRoleLabels = { ...roleLabels, superadmin: 'SuperAdmin', prin
 export const navigation = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid },
   { to: '/academic', label: 'Academics', icon: BookOpen, roles: teachers },
+  { to: '/admissions', label: 'Admissions', icon: FilePlus, roles: office },
   { to: '/students', label: 'Students', icon: GraduationCap, roles: school },
   { to: '/attendance', label: 'Attendance', icon: CalendarCheck, roles: school },
   { to: '/exams', label: 'Exams', icon: ClipboardList, roles: school },

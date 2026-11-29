@@ -112,7 +112,7 @@ function Records({ resource }) {
       </div>
     </Dialog>}
     {details && <Dialog title={resource.detailsTitle ?? details.title} close={() => showDetails(null)}>
-      {typeof resource.details === 'function' ? resource.details(details) : <div className="notice-content">{details.body}</div>}
+      {typeof resource.details === 'function' ? resource.details(details, () => reload(value => value + 1)) : <div className="notice-content">{details.body}</div>}
     </Dialog>}
   </section>
 }

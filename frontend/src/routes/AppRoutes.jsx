@@ -5,6 +5,7 @@ import DashboardLayout from '../layouts/DashboardLayout'
 import LoginPage from '../pages/auth/LoginPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import AcademicPage, { academicRecords } from '../pages/academic/AcademicPage'
+import AdmissionsPage, { admissionRecords } from '../pages/admissions/AdmissionsPage'
 import StudentsPage, { studentRecords } from '../pages/students/StudentsPage'
 import StudentDetailPage from '../pages/students/StudentDetailPage'
 import AttendancePage, { attendanceRecords } from '../pages/attendance/AttendancePage'
@@ -14,7 +15,7 @@ import FeesPage, { feeRecords } from '../pages/fees/FeesPage'
 import NoticesPage from '../pages/communication/NoticesPage'
 import RecordsPage from '../components/shared/RecordsPage'
 import ProtectedRoute from './ProtectedRoute'
-import { teachers, school, billing } from './navigation'
+import { teachers, school, billing, office } from './navigation'
 
 function RoleRoute({ roles }) {
   const { user } = useAuth()
@@ -42,6 +43,12 @@ export default function AppRoutes() {
           <Route path="academic" element={<AcademicPage />}>
             <Route index element={<Navigate to="years" replace />} />
             {resourceRoutes(academicRecords)}
+          </Route>
+        </Route>
+        <Route element={<RoleRoute roles={office} />}>
+          <Route path="admissions" element={<AdmissionsPage />}>
+            <Route index element={<Navigate to="setup" replace />} />
+            {resourceRoutes(admissionRecords)}
           </Route>
         </Route>
         <Route element={<RoleRoute roles={school} />}>

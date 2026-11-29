@@ -8,6 +8,7 @@ function initialValue(field, record) {
   const value = record?.[field.key] ?? field.default
   if (field.type === 'multi') return (value ?? []).map(String)
   if (field.type === 'boolean') return value ?? false
+  if (field.type === 'file') return null
   if (field.type === 'datetime-local') return schoolDateTimeValue(value)
   return value == null ? '' : String(value)
 }
@@ -68,13 +69,20 @@ export default function RecordForm({ resource, record, close, saved }) {
       close()
       return
     }
-    const body = Object.fromEntries(changed.map(field => [field.key, requestValue(field, values[field.key])]))
+    const entries = changed.map(field => [field.key, requestValue(field, values[field.key])])
+    let body = Object.fromEntries(entries)
+    if (resource.multipart) {
+      body = new FormData()
+      for (const [key, value] of entries) {
+        if (value != null) body.append(key, value)
+      }
+    }
     setPending(true)
     try {
       await apiRequest(path, { method: record ? 'PATCH' : 'POST', body })
       saved()
     } catch (error) {
-      const errors = resource.validate && error.status === 400 ? Object.fromEntries(
+      const errors = (resource.validate || resource.multipart) && error.status === 400 ? Object.fromEntries(
         fields.flatMap(({ key }) => typeof error.data?.[key]?.[0] === 'string' ? [[key, error.data[key][0]]] : [])
       ) : {}
       setFieldErrors(errors)
@@ -104,12 +112,16 @@ function FormField({ field, value, options, change, error }) {
   const feedback = error && <small className="field-error" id={key + '-error'} role="alert">{error}</small>
   if (type === 'boolean') return <label className="checkbox-label"><input type="checkbox" checked={value} {...invalid} onChange={event => change(key, event.target.checked)} />{label}{feedback}</label>
   if (type === 'textarea') return <label className="wide-field">{label}<textarea {...invalid} rows={5} maxLength={field.maxLength} value={value} required={required} onChange={event => change(key, event.target.value)} />{feedback}</label>
+  if (type === 'file') return <label>{label}<input {...invalid} type="file" accept={field.accept} required={required}
+    onChange={event => change(key, event.target.files[0] ?? null)} />{field.hint && <small>{field.hint}</small>}{feedback}</label>
   if (type === 'select' || type === 'reference' || type === 'multi') {
     const multiple = type === 'multi'
+    const choices = options ?? field.options ?? []
+    const placeholder = choices.length === 0 && field.emptyOptions ? field.emptyOptions : required ? 'Select an option' : 'None'
     return <label>{label}<select {...invalid} value={value} multiple={multiple} required={required && !multiple}
       onChange={event => change(key, multiple ? Array.from(event.target.selectedOptions, option => option.value) : event.target.value)}>
-      {!multiple && <option value="">{required ? 'Select an option' : 'None'}</option>}
-      {(options ?? field.options ?? []).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      {!multiple && <option value="">{placeholder}</option>}
+      {choices.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>{multiple && <small>Hold Ctrl or Command to select more than one.</small>}{feedback}</label>
   }
   return <label>{label}<input {...invalid} type={type} value={value} required={required} maxLength={field.maxLength} step={field.step}

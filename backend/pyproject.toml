@@ -12,6 +12,7 @@ dependencies = [
     "djangorestframework-simplejwt>=5.5.1,<6",
     "psycopg[binary]>=3.2.10,<4",
     "python-dotenv>=1.2.1,<2",
+    "Pillow>=13,<14",
 ]
 
 [tool.setuptools.packages.find]
