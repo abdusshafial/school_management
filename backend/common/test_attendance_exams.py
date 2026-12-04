@@ -89,7 +89,10 @@ class RegisterAndReportTests(TestCase):
             with self.subTest(query=query):
                 self.assertEqual(self.client.get(history, query).status_code, 400)
         self.assertEqual(self.client.get(history, {"section": self.other_section.pk}).json()["count"], 0)
-        self.assertEqual(self.client.get(history, {"date": self.today}).json()["count"], 1)
+        matching = self.client.get(history, {"date": self.today}).json()
+        self.assertEqual(matching["count"], 1)
+        self.assertEqual(matching["results"][0]["student_number"], self.enrollment.student.student_number)
+        self.assertEqual(matching["results"][0]["section_label"], str(self.section))
         self.assertEqual(self.client.get(history, {"status": "present"}).json()["count"], 1)
         self.assertEqual(self.client.get(history, {"status": "absent"}).json()["count"], 0)
         self.assertEqual(self.client.get(history, {"status": "unmarked"}).status_code, 400)

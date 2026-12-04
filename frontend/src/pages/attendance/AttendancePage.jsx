@@ -25,7 +25,9 @@ export const attendanceRecords = {
   path: 'attendance/records/', title: 'Attendance history',
   search: true, searchLabel: 'Search attendance by student', searchPlaceholder: 'Student name or ID',
   columns: [
-    column('date', 'Date', row => dateLabel(row.date)), column('student_name', 'Student'),
+    column('date', 'Date', row => dateLabel(row.date)),
+    column('student_name', 'Student', row => <>{row.student_name}<small className="row-caption">{row.student_number}</small></>),
+    column('section_label', 'Section'),
     column('status', 'Status', row => <Status tone={tones[row.status]}>{attendanceOptions.find(item => item.value === row.status)?.label}</Status>),
   ],
 }

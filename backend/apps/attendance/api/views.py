@@ -24,7 +24,9 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = AttendanceSerializer
 
     def get_queryset(self):
-        records = Attendance.objects.select_related("enrollment__student")
+        records = Attendance.objects.select_related(
+            "enrollment__student", "enrollment__section__grade", "enrollment__section__year",
+        )
         filters = list_filters(self, AttendanceHistoryQuery)
         if term := filters.get("search"):
             records = records.filter(

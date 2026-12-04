@@ -8,10 +8,12 @@ from ..models import Attendance
 
 class AttendanceSerializer(serializers.ModelSerializer):
     student_name = serializers.StringRelatedField(source="enrollment.student", read_only=True)
+    student_number = serializers.CharField(source="enrollment.student.student_number", read_only=True)
+    section_label = serializers.StringRelatedField(source="enrollment.section", read_only=True)
 
     class Meta:
         model = Attendance
-        fields = ("id", "enrollment", "date", "status", "student_name")
+        fields = ("id", "enrollment", "date", "status", "student_name", "student_number", "section_label")
         read_only_fields = fields
 
 
