@@ -66,3 +66,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash -n deploy/backup.sh deploy/test_backup.sh
+      - run: bash deploy/test_backup.sh
