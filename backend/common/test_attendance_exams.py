@@ -1,0 +1,142 @@
+from datetime import timedelta
+from decimal import Decimal
+
+from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.academic.models import ClassLevel, SchoolYear, Section, Subject
+from apps.accounts.models import User
+from apps.attendance.models import Attendance
+from apps.exams.models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
+from apps.students.models import Enrollment, Student
+
+
+class RegisterAndReportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.office = User.objects.create_user("reports-office", role=User.Role.PRINCIPAL)
+        cls.teacher = User.objects.create_user("reports-teacher", role=User.Role.TEACHER)
+        cls.parent = User.objects.create_user("reports-parent", role=User.Role.PARENT)
+        cls.today = timezone.localdate()
+        cls.year = SchoolYear.objects.create(
+            name="Test year", starts_on=cls.today - timedelta(days=7), ends_on=cls.today + timedelta(days=100)
+        )
+        cls.grade = ClassLevel.objects.create(name="Grade 7")
+        cls.section = Section.objects.create(name="A", year=cls.year, grade=cls.grade)
+        cls.other_section = Section.objects.create(name="B", year=cls.year, grade=cls.grade)
+        cls.section.teachers.add(cls.teacher)
+        cls.subject = Subject.objects.create(name="Mathematics", grade=cls.grade)
+        cls.student = Student.objects.create(student_number="REPORT-01", full_name="Student One")
+        cls.student.guardians.add(cls.parent)
+        cls.enrollment = Enrollment.objects.create(
+            student=cls.student, section=cls.section, year=cls.year, joined_on=cls.today - timedelta(days=2)
+        )
+        cls.peer = Enrollment.objects.create(
+            student=Student.objects.create(student_number="REPORT-02", full_name="Student Two"),
+            section=cls.section, year=cls.year, joined_on=cls.today - timedelta(days=2),
+        )
+        cls.scheme = GradingScheme.objects.create(name="Five point", version=1)
+        cls.f_band = GradeBand.objects.create(scheme=cls.scheme, min_percent=0, letter="F", point=0)
+        GradeBand.objects.create(scheme=cls.scheme, min_percent=80, letter="A", point=5)
+        cls.session = ExamSession.objects.create(
+            title="Term final", year=cls.year, class_level=cls.grade, grading_scheme=cls.scheme,
+        )
+        cls.paper = Exam.objects.create(
+            title="Mathematics paper", section=cls.section, subject=cls.subject, session=cls.session,
+            scheduled_at=timezone.now(), max_marks=100, pass_marks=40, weight=2,
+        )
+
+    def setUp(self):
+        self.client = APIClient()
+        self.client.force_authenticate(self.teacher)
+
+    def test_attendance_register_summary_and_scope(self):
+        register = "/api/v1/attendance/records/register/"
+        query = {"section": self.section.pk, "date": self.today.isoformat()}
+        response = self.client.get(register, query)
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["summary"]["unmarked"], 2)
+        self.assertEqual(self.client.get(register, {**query, "section": self.other_section.pk}).status_code, 404)
+        self.assertEqual(self.client.get(register, {
+            **query, "date": (self.today + timedelta(days=1)).isoformat()
+        }).status_code, 400)
+
+        payload = {**query, "entries": [
+            {"enrollment": self.enrollment.pk, "status": "present"},
+            {"enrollment": self.peer.pk, "status": "late"},
+        ]}
+        save = "/api/v1/attendance/records/bulk/"
+        self.assertEqual(self.client.post(save, payload, format="json").json()["saved"], 2)
+        self.assertEqual(self.client.post(save, payload, format="json").json()["saved"], 2)
+        self.assertEqual(Attendance.objects.count(), 2)
+        summary = self.client.get(register, query).json()["summary"]
+        self.assertEqual((summary["total"], summary["present"], summary["late"], summary["unmarked"]), (2, 1, 1, 0))
+        self.client.force_authenticate(self.parent)
+        self.assertEqual(self.client.get(register, query).status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/attendance/records/").json()["count"], 1)
+
+    def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
+        sheet = "/api/v1/exams/results/sheet/"
+        self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")
+        payload = {"paper": self.paper.pk, "entries": [
+            {"enrollment": self.enrollment.pk, "status": "scored", "marks": "86.50"},
+            {"enrollment": self.peer.pk, "status": "scored", "marks": "101"},
+        ]}
+        response = self.client.post(sheet, payload, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertFalse(Result.objects.exists())
+        payload["entries"][1].update(status="absent", marks=None)
+        self.assertEqual(self.client.post(sheet, payload, format="json").json()["saved"], 2)
+
+        self.client.force_authenticate(self.office)
+        response = self.client.post(f"/api/v1/exams/sessions/{self.session.pk}/result/", {
+            "enrollment": self.enrollment.pk, "publish": True,
+        }, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["breakdown"][0]["subject_name"], "Mathematics")
+        self.assertEqual(self.client.patch(f"/api/v1/exams/grade-bands/{self.f_band.pk}/", {
+            "point": "0.10",
+        }, format="json").status_code, 400)
+
+        self.client.force_authenticate(self.teacher)
+        locked_sheet = self.client.get(sheet, {"paper": self.paper.pk}).json()
+        self.assertTrue(locked_sheet["rows"][0]["locked"])
+        self.assertFalse(locked_sheet["rows"][1]["locked"])
+        self.assertEqual(self.client.post(sheet, payload, format="json").status_code, 400)
+        self.client.force_authenticate(self.parent)
+        self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).status_code, 403)
+        detail = self.client.get(f"/api/v1/exams/report-cards/{response.json()['id']}/")
+        self.assertEqual(detail.json()["cgpa"], {"value": "5.00", "scale": "5.00", "sessions": 1})
+
+    def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
+        max_four = GradingScheme.objects.create(name="Four point", version=1)
+        GradeBand.objects.create(scheme=max_four, min_percent=80, letter="A", point=4)
+        first = ExamSession.objects.create(
+            title="First term", year=self.year, class_level=self.grade, grading_scheme=self.scheme
+        )
+        different = ExamSession.objects.create(
+            title="Other scale", year=self.year, class_level=self.grade, grading_scheme=max_four
+        )
+        future = ExamSession.objects.create(
+            title="Later publication", year=self.year, class_level=self.grade, grading_scheme=self.scheme
+        )
+        now = timezone.now()
+
+        def card(session, point, weight, when):
+            return ExamResult.objects.create(
+                session=session, enrollment=self.enrollment, total_marks=80, gpa=Decimal(point),
+                passed=True, published_at=when, published_by=self.office,
+                breakdown=[{"paper_id": self.paper.pk, "subject": self.subject.pk,
+                            "point": point, "weight": weight}],
+            )
+
+        card(first, "3.00", "1.00", now - timedelta(days=1))
+        card(different, "4.00", "4.00", now - timedelta(hours=1))
+        selected = card(self.session, "5.00", "2.00", now)
+        card(future, "1.00", "9.00", now + timedelta(hours=1))
+
+        self.client.force_authenticate(self.parent)
+        detail = self.client.get(f"/api/v1/exams/report-cards/{selected.pk}/").json()
+        self.assertEqual(detail["breakdown"][0]["subject_name"], "Mathematics")
+        self.assertEqual(detail["cgpa"], {"value": "4.33", "scale": "5.00", "sessions": 2})
