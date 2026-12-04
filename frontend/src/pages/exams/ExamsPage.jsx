@@ -11,7 +11,7 @@ export default function ExamsPage() {
     ['schedule', 'Schedule'],
     ...(office.includes(user.role) ? [['sessions', 'Exam sessions'], ['grading', 'Grading']] : []),
     ...(teachers.includes(user.role) ? [['marks', 'Grade submission']] : []),
-    ['report-cards', 'Report cards'], ['results', 'Subject results'],
+    ['report-cards', 'Report cards', { end: false }], ['results', 'Subject results'],
   ]
   return <ModuleLayout title="Exams" description="Schedule exams, enter subject marks and publish report cards." tabs={tabs} />
 }
