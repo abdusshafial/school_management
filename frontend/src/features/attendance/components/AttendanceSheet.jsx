@@ -55,6 +55,10 @@ export default function AttendanceSheet() {
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
   const changes = rows.filter(row => values[row.enrollment] && values[row.enrollment] !== row.status)
 
+  function canChangeRegister() {
+    return !changes.length || window.confirm('Discard unsaved attendance edits?')
+  }
+
   function clearRegister() {
     setSheet(null)
     setValues({})
@@ -89,6 +93,7 @@ export default function AttendanceSheet() {
     <div className="panel-heading"><div><h2>Class register</h2><p>Select a class, section and date.</p></div><CalendarCheck size={23} /></div>
     <div className="filters report-filters">
       <label>Class<select value={grade} disabled={!options || pending} onChange={event => {
+        if (!canChangeRegister()) return
         clearRegister()
         setGrade(event.target.value)
         setSection('')
@@ -97,6 +102,7 @@ export default function AttendanceSheet() {
         {options?.classes.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
       </select></label>
       <label>Section<select value={section} disabled={!grade || pending} onChange={event => {
+        if (!canChangeRegister()) return
         clearRegister()
         const next = availableSections?.find(row => String(row.id) === event.target.value)
         setSection(event.target.value)
@@ -112,6 +118,7 @@ export default function AttendanceSheet() {
       </select></label>
       <label>Date<input type="date" value={date} required min={selectedSection?.year_starts_on}
         max={latestDate} disabled={pending || futureSection} onChange={event => {
+        if (!canChangeRegister()) return
         clearRegister()
         setDate(event.target.value)
       }} /></label>
