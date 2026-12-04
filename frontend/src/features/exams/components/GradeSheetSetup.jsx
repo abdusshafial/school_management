@@ -9,6 +9,9 @@ export default function GradeSheetSetup({ sheet, busy, save, cancel }) {
   const marks = mode === 'marks'
   const maximum = criteria.reduce((sum, item) => sum + Math.round(Number(item.maximum || 0) * 100), 0)
   const wrongTotal = marks && maximum !== Math.round(Number(sheet.max_marks) * 100)
+  const labels = criteria.map(item => item.label.trim().toLowerCase())
+  const duplicate = new Set(labels.filter(Boolean)).size !== labels.filter(Boolean).length
+  const canSave = !busy && !wrongTotal && !duplicate && labels.every(Boolean)
 
   function update(index, value) {
     setCriteria(items => items.map((item, i) => i === index ? { ...item, ...value } : item))
@@ -16,7 +19,7 @@ export default function GradeSheetSetup({ sheet, busy, save, cancel }) {
 
   return <form className="record-form" onSubmit={event => {
     event.preventDefault()
-    if (!wrongTotal) save({ mode, criteria })
+    if (canSave) save({ mode, criteria: criteria.map(item => ({ ...item, label: item.label.trim() })) })
   }}>
     <h3>Grading setup</h3>
     <div className="form-grid">
@@ -47,13 +50,14 @@ export default function GradeSheetSetup({ sheet, busy, save, cancel }) {
           onClick={() => setCriteria(items => items.filter((_, i) => i !== index))}>Remove</button></td>
       </tr>)}</tbody>
     </table></div>
+    {duplicate && <p className="grade-warning" role="status">Use a different label for each item.</p>}
     {marks && <p role="status">Allocated {(maximum / 100).toFixed(2)} of {sheet.max_marks} marks.</p>}
     <div className="report-toolbar">
       <button type="button" className="button secondary" disabled={busy || criteria.length === 20}
         onClick={() => setCriteria(items => [...items, emptyItem(mode)])}>{marks ? 'Add component' : 'Add rating'}</button>
       <div className="record-actions">
         <button type="button" className="button secondary" disabled={busy} onClick={cancel}>Cancel</button>
-        <button className="button primary" disabled={busy || wrongTotal}>Save setup</button>
+        <button className="button primary" disabled={!canSave}>Save setup</button>
       </div>
     </div>
   </form>
