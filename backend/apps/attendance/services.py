@@ -38,7 +38,9 @@ def attendance_register(*, user, section, date):
     statuses = Attendance.objects.filter(enrollment_id=OuterRef("pk"), date=date).values("status")
     enrollments = eligible_enrollments(selected, date).annotate(
         register_status=Subquery(statuses[:1])
-    ).values_list("pk", "student__full_name", "student__student_number", "roll_no", "register_status")
+    ).order_by("roll_no", "student__full_name", "pk").values_list(
+        "pk", "student__full_name", "student__student_number", "roll_no", "register_status",
+    )
     summary = dict.fromkeys((*Attendance.Status.values, "unmarked"), 0)
     rows = []
     for enrollment, name, number, roll_no, status in enrollments:

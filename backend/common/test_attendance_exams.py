@@ -88,6 +88,17 @@ class RegisterAndReportTests(TestCase):
         self.assertEqual(self.client.get(history, {"date": self.today}).json()["count"], 1)
         self.assertEqual(self.client.get(f"{history}{record.pk}/", {"date": "bad"}).status_code, 200)
 
+    def test_roll_order_places_assigned_rolls_first(self):
+        self.peer.roll_no = 2
+        self.peer.save(update_fields=("roll_no",))
+        response = self.client.get("/api/v1/attendance/records/register/", {
+            "section": self.section.pk, "date": self.today,
+        })
+        self.assertEqual(
+            [row["enrollment"] for row in response.json()["rows"]],
+            [self.peer.pk, self.enrollment.pk],
+        )
+
     def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
         sheet = "/api/v1/exams/results/sheet/"
         self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")
