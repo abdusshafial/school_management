@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useExamOptions } from '../useExamOptions'
 import { useNavigate } from 'react-router-dom'
 import { Feedback } from '../../../components/shared/Feedback'
 import { calculateReportCard, listExamEnrollments, listExamSections, listExamSessions } from '../../../services/api/exams.api'
@@ -10,9 +11,9 @@ export default function GenerateReportForm() {
   const [enrollment, setEnrollment] = useState('')
   const [pending, setPending] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const sessions = useOptions(listExamSessions)
-  const sections = useOptions(listExamSections, session)
-  const enrollments = useOptions(listExamEnrollments, section)
+  const sessions = useExamOptions(listExamSessions)
+  const sections = useExamOptions(listExamSections, session)
+  const enrollments = useExamOptions(listExamEnrollments, section)
   const failure = sessions.error ? sessions : sections.error ? sections : enrollments
 
   async function submit(event) {
@@ -69,24 +70,4 @@ export default function GenerateReportForm() {
       </div>
     </div>
   </form>
-}
-
-function useOptions(load, selection) {
-  const [data, setData] = useState(null)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    if (selection === null || selection === '') return
-    const controller = new AbortController()
-    const pending = selection === undefined ? load(controller.signal) : load(selection, controller.signal)
-    pending.then(rows => {
-      if (!controller.signal.aborted) setData({ selection, attempt, rows })
-    }).catch(error => {
-      if (!controller.signal.aborted) setData({ selection, attempt, error: error.message })
-    })
-    return () => controller.abort()
-  }, [load, selection, attempt])
-  return {
-    ...(data?.selection === selection && data?.attempt === attempt ? data : null),
-    retry: () => setAttempt(value => value + 1),
-  }
 }

@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom'
 import RecordsPage from '../../components/shared/RecordsPage'
+import { Feedback } from '../../components/shared/Feedback'
+import { useExamOptions } from '../../features/exams/useExamOptions'
+import { listExamSessions } from '../../services/api/exams.api'
 import Status from '../../components/ui/Status'
 import { useAuth } from '../../context/AuthProvider'
 import GenerateReportForm from '../../features/exams/components/GenerateReportForm'
@@ -17,12 +20,22 @@ const cards = {
 }
 
 function PublicationFilters({ value, change }) {
+  const { user } = useAuth()
+  const canFilterSessions = office.includes(user.role)
+  const sessions = useExamOptions(listExamSessions, canFilterSessions ? undefined : null)
+
   return <div className="filters report-filters">
     <label>Publication<select value={value.status ?? ''} onChange={event => change({ ...value, status: event.target.value })}>
       <option value="">All reports</option>
       <option value="draft">Drafts</option>
       <option value="published">Published</option>
     </select></label>
+    {canFilterSessions && <label>Exam session<select value={value.session ?? ''} disabled={!sessions.rows}
+      onChange={event => change({ ...value, session: event.target.value })}>
+      <option value="">{sessions.rows ? 'All sessions' : 'Loading sessions…'}</option>
+      {sessions.rows?.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
+    </select></label>}
+    {sessions.error && <Feedback message={sessions.error} action={sessions.retry} />}
   </div>
 }
 
