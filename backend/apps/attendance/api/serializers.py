@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from common.query import RecordIdField
+from common.query import RecordIdField, SearchQuery
 
 from ..models import Attendance
 
@@ -25,7 +25,7 @@ class AttendanceRegisterSerializer(serializers.Serializer):
         return date
 
 
-class AttendanceHistoryQuery(serializers.Serializer):
+class AttendanceHistoryQuery(SearchQuery):
     section = RecordIdField(required=False)
     status = serializers.ChoiceField(choices=Attendance.Status.choices, required=False)
     date = serializers.DateField(required=False)

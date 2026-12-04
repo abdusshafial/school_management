@@ -183,6 +183,17 @@ class RegisterAndReportTests(TestCase):
         self.assertEqual(self.client.get(history, {"date_to": yesterday}).json()["count"], 1)
         self.assertEqual(self.client.get(history, {"date_from": self.today, "date_to": yesterday}).status_code, 400)
 
+    def test_guardian_searches_only_linked_attendance(self):
+        Attendance.objects.bulk_create([
+            Attendance(enrollment=row, date=self.today, status=Attendance.Status.PRESENT)
+            for row in (self.enrollment, self.peer)
+        ])
+        self.client.force_authenticate(self.parent)
+        history = "/api/v1/attendance/records/"
+        self.assertEqual(self.client.get(history, {"search": "student"}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"search": "REPORT-01"}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"search": "REPORT-02"}).json()["count"], 0)
+
     def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
         max_four = GradingScheme.objects.create(name="Four point", version=1)
         GradeBand.objects.create(scheme=max_four, min_percent=80, letter="A", point=4)

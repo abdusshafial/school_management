@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -25,6 +26,11 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         records = Attendance.objects.select_related("enrollment__student")
         filters = list_filters(self, AttendanceHistoryQuery)
+        if term := filters.get("search"):
+            records = records.filter(
+                Q(enrollment__student__full_name__icontains=term)
+                | Q(enrollment__student__student_number__icontains=term)
+            )
         if "section" in filters:
             records = records.filter(enrollment__section_id=filters["section"])
         if "status" in filters:
