@@ -122,6 +122,7 @@ class GradeSubmissionTests(TestCase):
         self.assertEqual(unlocked["status"], "draft")
         self.assertIsNone(unlocked["submitted_at"])
         self.assertIsNone(unlocked["approved_at"])
+        self.assertEqual(self.client.get("/api/v1/exams/results/").json()["count"], 0)
         self.assertEqual(GradeChangeRequest.objects.get().reviewed_by, self.principal)
 
         self.client.force_authenticate(self.teacher)

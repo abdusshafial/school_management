@@ -8,7 +8,7 @@ from common.permissions import SCHOOL_OFFICE, Role, SchoolRolePermission
 from common.query import list_filters
 from common.viewsets import SchoolRecordsViewSet
 
-from ..models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
+from ..models import Exam, ExamResult, ExamSession, GradeBand, GradeSheet, GradingScheme, Result
 from ..services import (
     calculate_exam_result, marks_paper, save_exam_paper, save_exam_session, save_grade_band, save_grading_scheme,
     save_marks_sheet, save_subject_marks, student_marks_sheet,
@@ -48,7 +48,9 @@ class ResultViewSet(SchoolRecordsViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        results = Result.objects.select_related("exam", "enrollment__student")
+        results = Result.objects.select_related("exam", "enrollment__student").filter(
+            Q(exam__grade_sheet__isnull=True) | Q(exam__grade_sheet__status=GradeSheet.Status.APPROVED)
+        )
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):
             published = ExamResult.objects.filter(
                 session_id=OuterRef("exam__session_id"), enrollment_id=OuterRef("enrollment_id"),
