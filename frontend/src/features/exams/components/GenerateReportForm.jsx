@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useExamOptions } from '../useExamOptions'
 import { useNavigate } from 'react-router-dom'
-import { Feedback } from '../../../components/shared/Feedback'
+import { Feedback, Loading } from '../../../components/shared/Feedback'
 import { calculateReportCard, listExamEnrollments, listExamSections, listExamSessions } from '../../../services/api/exams.api'
 
 export default function GenerateReportForm() {
@@ -15,9 +15,16 @@ export default function GenerateReportForm() {
   const sections = useExamOptions(listExamSections, session)
   const enrollments = useExamOptions(listExamEnrollments, section)
   const failure = sessions.error ? sessions : sections.error ? sections : enrollments
+  const loading = !failure.error && (
+    !sessions.rows || (session && !sections.rows) || (section && !enrollments.rows)
+  )
+  const empty = sessions.rows?.length === 0 ? 'No exam sessions are available.' :
+    sections.rows?.length === 0 ? 'No sections match this exam session.' :
+    enrollments.rows?.length === 0 ? 'This section has no enrollments.' : ''
 
   async function submit(event) {
     event.preventDefault()
+    if (pending || !session || !enrollment) return
     const publish = event.nativeEvent.submitter?.value === 'publish'
     setPending(true)
     setSaveError('')
@@ -61,6 +68,8 @@ export default function GenerateReportForm() {
         </option>)}
       </select></label>
     </div>
+    {loading && <Loading label="Loading report card choices…" />}
+    {empty && <p className="empty">{empty}</p>}
     {(saveError || failure.error) && <Feedback message={saveError || failure.error} action={saveError ? undefined : failure.retry} />}
     <div className="sheet-toolbar">
       <span>{pending ? 'Calculating…' : ''}</span>
