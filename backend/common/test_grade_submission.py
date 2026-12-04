@@ -132,6 +132,21 @@ class GradeSubmissionTests(TestCase):
         self.assertEqual(published.json()["breakdown"][0]["marks"], "85.00")
         self.assertEqual(self.transition(approved["revision"], "request_unlock", reason="Check again").status_code, 409)
 
+    def test_declining_unlock_keeps_submission_ready_for_approval(self):
+        revision = self.setup_sheet("marks", [{"label": "Total", "maximum": "100.00"}])
+        self.client.force_authenticate(self.teacher)
+        saved = self.draft(revision, [
+            {"enrollment": row.pk, "marks": [80]} for row in self.roster
+        ]).json()
+        submitted = self.transition(saved["revision"], "submit").json()
+        pending = self.transition(submitted["revision"], "request_unlock", reason="Review total").json()
+        self.client.force_authenticate(self.principal)
+        declined = self.transition(pending["revision"], "reject_unlock").json()
+        self.assertEqual(declined["status"], "submitted")
+        self.assertEqual(declined["change_requests"][0]["status"], "rejected")
+        self.assertEqual(declined["change_requests"][0]["reviewed_by"], self.principal.username)
+        self.assertEqual(self.transition(declined["revision"], "approve").status_code, 200)
+
     def test_observation_rating_publishes_points_without_numeric_marks(self):
         revision = self.setup_sheet("rating", [
             {"label": "Outstanding", "point": "5.00", "passed": True},
