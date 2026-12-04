@@ -24,7 +24,9 @@ function requestValue(field, value) {
 }
 
 export default function RecordForm({ resource, record, close, saved }) {
-  const fields = useMemo(() => resource.fields.filter(field => !record || !field.fixed), [resource, record])
+  const fields = useMemo(() => resource.fields.filter(field =>
+    !record || (!field.fixed && (!field.visibleOnEdit || field.visibleOnEdit(record)))
+  ), [resource, record])
   const [values, setValues] = useState(() => Object.fromEntries(fields.map(field => [field.key, initialValue(field, record)])))
   const [options, setOptions] = useState(null)
   const [attempt, retry] = useState(0)
@@ -63,7 +65,8 @@ export default function RecordForm({ resource, record, close, saved }) {
     setFieldErrors(invalid)
     if (Object.keys(invalid).length) return
     const path = record ? resource.path + record.id + '/' : resource.path
-    const changed = fields.filter(field => !record || !resource.partialUpdate ||
+    const visible = fields.filter(field => record || !field.visibleIf || field.visibleIf(values))
+    const changed = visible.filter(field => !record || !resource.partialUpdate ||
       JSON.stringify(requestValue(field, values[field.key])) !== JSON.stringify(requestValue(field, initialValue(field, record))))
     if (changed.length === 0) {
       close()
@@ -95,7 +98,7 @@ export default function RecordForm({ resource, record, close, saved }) {
     {loadError ? <Feedback message={loadError} action={() => retry(value => value + 1)} /> : options === null ? <Loading label="Loading form…" /> :
       <form className="record-form" onSubmit={submit}>
         <div className="form-grid">
-          {fields.map(field => <FormField key={field.key} field={field} value={values[field.key]} options={options[field.key]} change={setValue} error={fieldErrors[field.key]} />)}
+          {fields.filter(field => record || !field.visibleIf || field.visibleIf(values)).map(field => <FormField key={field.key} field={field} value={values[field.key]} options={options[field.key]} change={setValue} error={fieldErrors[field.key]} />)}
         </div>
         {saveError && <Feedback message={saveError} />}
         <div className="dialog-actions">

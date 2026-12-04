@@ -10,7 +10,10 @@ import StudentsPage, { studentRecords } from '../pages/students/StudentsPage'
 import StudentDetailPage from '../pages/students/StudentDetailPage'
 import AttendancePage, { attendanceRecords } from '../pages/attendance/AttendancePage'
 import AttendanceSheet from '../features/attendance/components/AttendanceSheet'
-import ExamsPage, { examRecords } from '../pages/exams/ExamsPage'
+import ExamsPage, { examRecords, gradingRecords } from '../pages/exams/ExamsPage'
+import MarksSheet from '../features/exams/components/MarksSheet'
+import ReportCardsPage from '../pages/exams/ReportCardsPage'
+import ReportCardPage from '../pages/exams/ReportCardPage'
 import FeesPage, { feeRecords } from '../pages/fees/FeesPage'
 import NoticesPage from '../pages/communication/NoticesPage'
 import RecordsPage from '../components/shared/RecordsPage'
@@ -64,7 +67,19 @@ export default function AppRoutes() {
           </Route>
           <Route path="exams" element={<ExamsPage />}>
             <Route index element={<Navigate to="schedule" replace />} />
-            {resourceRoutes(examRecords)}
+            {resourceRoutes({ schedule: examRecords.schedule, results: examRecords.results })}
+            <Route element={<RoleRoute roles={teachers} />}>
+              <Route path="marks" element={<MarksSheet />} />
+            </Route>
+            <Route element={<RoleRoute roles={office} />}>
+              <Route path="sessions" element={<RecordsPage resource={examRecords.sessions} />} />
+              <Route path="grading" element={<>
+                <RecordsPage resource={gradingRecords.scales} />
+                <RecordsPage resource={gradingRecords.bands} />
+              </>} />
+            </Route>
+            <Route path="report-cards" element={<ReportCardsPage />} />
+            <Route path="report-cards/:id" element={<ReportCardPage />} />
           </Route>
         </Route>
         <Route element={<RoleRoute roles={billing} />}>
