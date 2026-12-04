@@ -44,8 +44,8 @@ def calculate_exam_result(*, session, enrollment, publisher=None):
 
     scheme = GradingScheme.objects.select_for_update().get(pk=session.grading_scheme_id)
     bands = list(scheme.bands.all())
-    if not bands or bands[-1].min_percent != 0:
-        raise ValidationError("The grading scheme must include a 0% band.")
+    if not bands or bands[-1].min_percent != 0 or not any(band.point > 0 for band in bands):
+        raise ValidationError("The grading scale needs a 0% band and at least one positive grade point.")
     papers = list(Exam.objects.filter(session=session, section=enrollment.section).select_related("subject", "grade_sheet").order_by("pk"))
     if not papers:
         raise ValidationError("No papers are scheduled for this section.")

@@ -224,6 +224,16 @@ class RegisterAndReportTests(TestCase):
         self.client.force_authenticate(self.parent)
         self.assertEqual(self.client.get(cards, {"status": "draft"}).json()["count"], 0)
 
+    def test_report_calculation_requires_positive_scale(self):
+        self.scheme.bands.update(point=0)
+        Result.objects.create(exam=self.paper, enrollment=self.enrollment, marks=75)
+        self.client.force_authenticate(self.office)
+        response = self.client.post(f"/api/v1/exams/sessions/{self.session.pk}/result/", {
+            "enrollment": self.enrollment.pk, "publish": True,
+        }, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertFalse(ExamResult.objects.exists())
+
     def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
         max_four = GradingScheme.objects.create(name="Four point", version=1)
         GradeBand.objects.create(scheme=max_four, min_percent=80, letter="A", point=4)
