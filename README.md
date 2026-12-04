@@ -58,8 +58,11 @@ Payments ম্যানুয়ালি রেকর্ড হয়। Notic
 docker compose exec backend python manage.py check
 docker compose exec backend python manage.py test
 cd frontend
+npm test
 npm run build
 ~~~
+
+The [Verify workflow](.github/workflows/verify.yml) runs Django tests against PostgreSQL 17, checks for migration drift, runs the frontend tests and builds the portal. It also runs the backup smoke test. To run that smoke test locally, use `bash deploy/test_backup.sh` from the repository root. It uses temporary files and stub programs for the dump and encryption steps.
 
 Production-এ চালানোর জন্য [deployment runbook](deploy/README.md)-এ Django, Gunicorn, Nginx, backup ও staging load test-এর ধাপ আছে।
 
