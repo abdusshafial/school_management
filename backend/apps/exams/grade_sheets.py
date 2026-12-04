@@ -181,6 +181,8 @@ def transition_sheet(*, user, paper_id, revision, action, reason):
                 raise RecordConflict("This sheet is part of published report cards.")
             pending.status = GradeChangeRequest.Status.APPROVED
             sheet.status = GradeSheet.Status.DRAFT
+            sheet.submitted_by = sheet.submitted_at = None
+            sheet.approved_by = sheet.approved_at = None
         else:
             pending.status = GradeChangeRequest.Status.REJECTED
         pending.reviewed_by, pending.reviewed_at = user, now

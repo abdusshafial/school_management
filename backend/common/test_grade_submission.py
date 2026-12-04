@@ -118,6 +118,8 @@ class GradeSubmissionTests(TestCase):
         self.assertEqual(self.report(True).status_code, 400)
         unlocked = self.transition(request["revision"], "approve_unlock").json()
         self.assertEqual(unlocked["status"], "draft")
+        self.assertIsNone(unlocked["submitted_at"])
+        self.assertIsNone(unlocked["approved_at"])
         self.assertEqual(GradeChangeRequest.objects.get().reviewed_by, self.principal)
 
         self.client.force_authenticate(self.teacher)
