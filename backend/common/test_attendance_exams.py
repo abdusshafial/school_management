@@ -9,7 +9,7 @@ from apps.academic.models import ClassLevel, SchoolYear, Section, Subject
 from apps.accounts.models import User
 from apps.attendance.models import Attendance
 from apps.exams.models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
-from apps.students.models import Enrollment, Student
+from apps.students.models import Enrollment, Promotion, Student
 
 
 class RegisterAndReportTests(TestCase):
@@ -233,6 +233,28 @@ class RegisterAndReportTests(TestCase):
         }, format="json")
         self.assertEqual(response.status_code, 400, response.content)
         self.assertFalse(ExamResult.objects.exists())
+
+    def test_promoted_student_remains_eligible_for_historical_attendance(self):
+        starts_on = self.year.ends_on + timedelta(days=1)
+        next_year = SchoolYear.objects.create(
+            name="Following year", starts_on=starts_on, ends_on=starts_on + timedelta(days=100),
+        )
+        next_section = Section.objects.create(name="A", year=next_year, grade=self.grade)
+        replacement = Enrollment.objects.create(
+            student=self.enrollment.student, section=next_section, year=next_year, joined_on=starts_on,
+        )
+        self.enrollment.is_active = False
+        self.enrollment.save(update_fields=("is_active",))
+        Promotion.objects.create(
+            from_enrollment=self.enrollment, to_enrollment=replacement,
+            decision=Promotion.Decision.REPEATED, decided_by=self.office,
+        )
+        query = {"section": self.section.pk, "date": self.today}
+        response = self.client.get("/api/v1/attendance/records/register/", query)
+        self.assertEqual(response.status_code, 200, response.content)
+        enrolled = {row["enrollment"] for row in response.json()["rows"]}
+        self.assertIn(self.enrollment.pk, enrolled)
+        self.assertNotIn(replacement.pk, enrolled)
 
     def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
         max_four = GradingScheme.objects.create(name="Four point", version=1)
