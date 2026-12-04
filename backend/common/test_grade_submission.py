@@ -109,6 +109,8 @@ class GradeSubmissionTests(TestCase):
         self.client.force_authenticate(self.principal)
         approved = self.transition(submitted["revision"], "approve").json()
         self.assertEqual(approved["status"], "approved")
+        self.assertEqual(approved["submitted_by"], self.teacher.username)
+        self.assertEqual(approved["approved_by"], self.principal.username)
         self.assertEqual(Result.objects.get(enrollment_id=first).marks, 80)
 
         self.client.force_authenticate(self.teacher)

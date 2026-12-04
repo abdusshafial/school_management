@@ -56,7 +56,7 @@ def sheet_payload(paper, user, sheet=None):
         "weight": str(paper.weight), "section_label": str(paper.section), "subject_name": paper.subject.name,
     }
     if sheet is None:
-        sheet = GradeSheet.objects.filter(paper=paper).first()
+        sheet = GradeSheet.objects.select_related("submitted_by", "approved_by").filter(paper=paper).first()
     if sheet is None:
         return {
             **base, "configured": False, "revision": 0,
@@ -78,6 +78,8 @@ def sheet_payload(paper, user, sheet=None):
         **base, "configured": True, "mode": sheet.mode, "criteria": sheet.criteria,
         "status": sheet.status, "revision": sheet.revision,
         "submitted_at": sheet.submitted_at, "approved_at": sheet.approved_at,
+        "submitted_by": sheet.submitted_by.get_username() if sheet.submitted_by_id else None,
+        "approved_by": sheet.approved_by.get_username() if sheet.approved_by_id else None,
         "scale": str(scale),
         "bands": [{"minimum": str(band.min_percent), "letter": band.letter, "point": str(band.point)} for band in bands],
         "can_configure": user.school_role in SCHOOL_OFFICE and draft and not entries,
