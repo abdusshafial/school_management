@@ -8,7 +8,7 @@ from ..models import GradeSheet
 
 
 class RevisionSerializer(serializers.Serializer):
-    revision = serializers.IntegerField(min_value=0)
+    revision = serializers.IntegerField(min_value=0, max_value=2147483647)
 
 
 class MarksCriterion(serializers.Serializer):

@@ -60,6 +60,16 @@ class GradeSubmissionTests(TestCase):
             "enrollment": self.roster[0].pk, "publish": publish,
         }, format="json")
 
+    def test_grade_sheet_revision_is_bounded(self):
+        self.client.force_authenticate(self.registrar)
+        response = self.client.put(self.url, {
+            "revision": 2 ** 31,
+            "mode": "marks",
+            "criteria": [{"label": "Total", "maximum": "100.00"}],
+        }, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn("revision", response.json())
+
     def test_numeric_drafts_lock_all_write_paths_and_require_approval(self):
         criteria = [{"label": "Quiz", "maximum": "20"}, {"label": "Term exam", "maximum": "80"}]
         revision = self.setup_sheet("marks", criteria)
