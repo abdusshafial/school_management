@@ -10,3 +10,6 @@ node_modules/
 dist/
 staticfiles/
 coverage/
+deploy/*.env
+*.dump
+*.dump.age
