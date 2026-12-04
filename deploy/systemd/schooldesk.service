@@ -8,7 +8,7 @@ Group=schooldesk
 WorkingDirectory=/srv/schooldesk/current/backend
 EnvironmentFile=/etc/schooldesk/production.env
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/srv/schooldesk/current/.venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 2 --timeout 45 --access-logfile - --error-logfile - config.wsgi:application
+ExecStart=/srv/schooldesk/current/.venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 2 --timeout 45 --access-logfile - --access-logformat "%%(m)s %%(U)s %%(s)s %%(L)s" --error-logfile - config.wsgi:application
 Restart=on-failure
 NoNewPrivileges=true
 PrivateTmp=true
