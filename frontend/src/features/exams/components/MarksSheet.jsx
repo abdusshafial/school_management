@@ -88,7 +88,12 @@ function PaperMarks({ paper, onSaving }) {
         return { enrollment: row.enrollment, status: value.status, marks: value.status === 'absent' ? null : value.marks }
       })
       const response = await saveMarksSheet({ paper: Number(paper), entries })
-      setSheet(previous => ({ ...previous, rows: previous.rows.map(row => ({ ...row, ...values[row.enrollment] })) }))
+      const savedRows = new Map(entries.map(row => [row.enrollment, row]))
+      setSheet(previous => ({ ...previous, rows: previous.rows.map(row => ({ ...row, ...savedRows.get(row.enrollment) })) }))
+      setValues(previous => ({
+        ...previous,
+        ...Object.fromEntries(entries.map(row => [row.enrollment, markValue(row)])),
+      }))
       setSaved(response.saved)
     } catch (failure) {
       setError(failure.message)
@@ -112,14 +117,20 @@ function PaperMarks({ paper, onSaving }) {
         return <tr key={row.enrollment}>
           <td>{row.student_name}</td><td>{row.roll_no ?? '—'}</td>
           <td><input className="mark-input" type="number" min="0" max={sheet.max_marks} step="0.01"
-            aria-label={'Marks for ' + row.student_name} value={value.marks}
+            aria-label={'Marks for ' + row.student_name} value={value.status === 'absent' ? '' : value.marks}
             disabled={row.locked || pending || value.status === 'absent'} required={value.status === 'scored'}
-            onChange={event => edit(row.enrollment, { status: 'scored', marks: event.target.value })} /></td>
+            onChange={event => {
+              const marks = event.target.value
+              edit(row.enrollment, { status: marks || row.status ? 'scored' : '', marks })
+            }} /></td>
           <td>{row.locked ? <><Status>Published</Status>{value.status === 'absent' && <small className="row-caption">Absent</small>}</> :
             <label className="marks-absent">
               <input type="checkbox" checked={value.status === 'absent'} disabled={pending}
                 aria-label={'Absent for ' + row.student_name}
-                onChange={event => edit(row.enrollment, { status: event.target.checked ? 'absent' : 'scored', marks: '' })} />
+                onChange={event => edit(row.enrollment, {
+                  ...value,
+                  status: event.target.checked ? 'absent' : value.marks || row.status ? 'scored' : '',
+                })} />
               Absent
             </label>}</td>
         </tr>
