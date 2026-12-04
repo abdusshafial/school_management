@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalendarCheck, Check } from 'lucide-react'
 import { Feedback, Loading } from '../../../components/shared/Feedback'
 import { schoolDate } from '../../../components/shared/format'
-import { attendanceOptions } from '../../../pages/attendance/AttendancePage'
+import { attendanceOptions } from '../statuses'
 import { getAttendanceRegister, listClasses, listSections, saveAttendance } from '../../../services/api/attendance.api'
 
 const registerStatuses = [...attendanceOptions, { value: 'unmarked', label: 'Unmarked' }]

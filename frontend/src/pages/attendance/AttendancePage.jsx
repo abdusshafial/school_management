@@ -3,9 +3,9 @@ import { dateLabel } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
 import { useAuth } from '../../context/AuthProvider'
 import { teachers } from '../../routes/navigation'
-import { column, option } from '../fields'
+import { attendanceOptions } from '../../features/attendance/statuses'
+import { column } from '../fields'
 
-export const attendanceOptions = [option('present', 'Present'), option('absent', 'Absent'), option('late', 'Late'), option('excused', 'Excused')]
 const tones = { present: 'positive', absent: 'negative', late: 'warning' }
 export const attendanceRecords = {
   path: 'attendance/records/', title: 'Attendance history',
