@@ -210,3 +210,54 @@ tbody tr:hover { background: #f8fbf9; }
 
 .record-form .field-error, .delete-action { color: #852e2f; }
 [aria-invalid="true"] { border-color: #ae484b !important; }
+
+.report-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.attendance-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); gap: .65rem; padding: 0 1.25rem 1rem; margin: 0; }
+.attendance-summary > div { padding: .65rem .8rem; background: #f1f6f3; border: 1px solid var(--line); border-radius: 8px; }
+.attendance-summary dt, .report-metadata dt, .row-caption { font-size: .83rem; color: var(--muted); }
+.attendance-summary dd { margin: .24rem 0 0; font-weight: 700; font-size: 1.18rem; }
+.attendance-summary [data-status="present"], .status-toggles [data-status="present"][aria-pressed="true"] { color: #245a3b; background: #e0f2e7; }
+.attendance-summary [data-status="absent"], .status-toggles [data-status="absent"][aria-pressed="true"] { color: #822c31; background: #fae7e7; }
+.attendance-summary [data-status="late"], .status-toggles [data-status="late"][aria-pressed="true"] { color: #6d4a16; background: #faefd8; }
+.status-toggles { display: flex; flex-wrap: wrap; gap: .38rem; min-width: 17rem; }
+.status-toggles button { border: 1px solid #cfddd5; border-radius: 7px; padding: .36rem .54rem; font-size: .84rem; font-weight: 620; }
+.status-toggles button[aria-pressed="true"] { border-color: currentColor; }
+.status-toggles [data-status="excused"][aria-pressed="true"] { color: #375767; background: #e7f1f5; }
+.row-caption { display: block; margin-top: .18rem; }
+.grade-actions { flex-wrap: wrap; }
+.grade-unlock { display: grid; justify-items: start; gap: .65rem; }
+.grade-unlock label { width: min(100%, 34rem); }
+.grade-warning { display: block; max-width: 11rem; margin-top: .3rem; color: #852e2f; }
+.grade-history { margin: 0; padding-left: 1.2rem; }
+.grade-history li + li { margin-top: .65rem; }
+.marks-form > .feedback { margin: .65rem 1.25rem; }
+.mark-input { max-width: 9rem; }
+.marks-absent { display: flex; align-items: center; gap: .42rem; }
+.report-toolbar, .result-actions { display: flex; align-items: center; justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
+.report-card { padding: 1.35rem; color: #172b26; }
+.report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.report-heading h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-top: .35rem; }
+.report-heading p, .report-note { color: var(--muted); font-size: .9rem; }
+.report-metadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .9rem; margin: 1.3rem 0; }
+.report-metadata dd { margin: .22rem 0 0; font-weight: 650; }
+.report-table tbody th { background: #fff; white-space: normal; }
+.report-totals { padding: 1rem 0 .65rem; }
+@media (max-width: 650px) {
+  .report-filters { grid-template-columns: minmax(0, 1fr); }
+  .report-card { padding: .9rem; }
+}
+@media print {
+  @page { margin: 13mm; }
+  body:has(.report-card) { background: #fff; }
+  body:has(.report-card) .sidebar,
+  body:has(.report-card) .topbar,
+  body:has(.report-card) .mobile-overlay,
+  body:has(.report-card) .main-content > :not(.report-card) { display: none !important; }
+  body:has(.report-card) .app-shell, body:has(.report-card) .main-content { display: block; padding: 0; min-height: auto; max-width: none; }
+  .report-card { border: 0; padding: 0; box-shadow: none; font-size: 10pt; }
+  .report-card .table-scroll { overflow: visible; }
+  .report-card thead { display: table-header-group; }
+  .report-card tr, .report-card dl { break-inside: avoid; }
+  .report-card table { font-size: 9pt; }
+  .report-card th, .report-card td { padding: .45rem .55rem; }
+}
