@@ -9,6 +9,7 @@ import { column } from '../fields'
 const tones = { present: 'positive', absent: 'negative', late: 'warning' }
 export const attendanceRecords = {
   path: 'attendance/records/', title: 'Attendance history',
+  search: true, searchLabel: 'Search attendance by student', searchPlaceholder: 'Student name or ID',
   columns: [
     column('date', 'Date', row => dateLabel(row.date)), column('student_name', 'Student'),
     column('status', 'Status', row => <Status tone={tones[row.status]}>{attendanceOptions.find(item => item.value === row.status)?.label}</Status>),
