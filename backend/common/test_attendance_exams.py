@@ -126,6 +126,15 @@ class RegisterAndReportTests(TestCase):
             sheet, {"paper": self.paper.pk, "entries": [entry]}, format="json",
         ).status_code, 400)
 
+    def test_paper_date_cannot_change_after_legacy_marks(self):
+        Result.objects.create(exam=self.paper, enrollment=self.enrollment, marks=75)
+        self.client.force_authenticate(self.office)
+        response = self.client.patch(f"/api/v1/exams/schedule/{self.paper.pk}/", {
+            "scheduled_at": (self.paper.scheduled_at + timedelta(days=1)).isoformat(),
+        }, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn("scheduled_at", response.json())
+
     def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
         sheet = "/api/v1/exams/results/sheet/"
         self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")

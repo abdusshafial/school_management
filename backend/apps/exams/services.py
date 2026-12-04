@@ -188,8 +188,12 @@ def save_exam_paper(serializer):
     if serializer.instance:
         paper = lock_paper(serializer.instance)
         scheduled_at = serializer.validated_data.get("scheduled_at", paper.scheduled_at)
-        if scheduled_at != paper.scheduled_at and GradeSheet.objects.filter(paper=paper, entries__isnull=False).exists():
-            raise ValidationError({"scheduled_at": "The schedule is fixed after grades have been entered."})
+        if scheduled_at != paper.scheduled_at and (
+            paper.results_published
+            or paper.results.exists()
+            or GradeSheet.objects.filter(paper=paper, entries__isnull=False).exists()
+        ):
+            raise ValidationError({"scheduled_at": "The schedule is fixed after grades have been entered or published."})
         serializer.instance = paper
     session = serializer.validated_data.get("session")
     if serializer.instance is None and session:
