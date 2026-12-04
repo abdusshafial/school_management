@@ -8,6 +8,7 @@ import { column } from '../fields'
 
 const cards = {
   path: 'exams/report-cards/', title: 'Report cards',
+  search: true, searchLabel: 'Search report cards', searchPlaceholder: 'Student name, ID or exam',
   columns: [
     column('student_name', 'Student', row => <Link className="data-link" to={String(row.id)}>{row.student_name}</Link>),
     column('exam_title', 'Exam'), column('section_label', 'Section'), column('gpa', 'GPA'),
