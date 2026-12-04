@@ -1,5 +1,21 @@
 # Attendance ও Exam/Result
 
+## Managed grade submission
+
+1. An administrator or registrar opens **Exams → Grade submission**, selects a paper assigned to an exam session, and chooses **Configure grading**.
+2. For numeric marks, enter components whose maxima add up to the paper maximum. For observations, enter rating names, grade points within the session scale, and a pass flag for each rating.
+3. Teachers assigned to the paper's section enter component marks, choose a rating, or record an absence. **Save as Draft** stores partial work. The sheet shows which criteria remain incomplete.
+4. Once every eligible student has a complete row or an absence, **Submit Grade Sheet** locks the draft. An administrator or principal can review and approve it.
+5. Use **Request unlock** with a reason to correct a submitted or approved sheet before publication. Approval of the request reopens the sheet. Resubmit and approve the correction before publishing the report card.
+
+Use the sheet's current `revision` on every write. A `409 Conflict` means the sheet changed or the attempted transition is no longer available. Reload the sheet and review the current values before retrying.
+
+| Operation | Endpoint |
+| --- | --- |
+| Read the roster or configure grading | `GET` or `PUT /api/v1/exams/grade-sheets/{paper}/` |
+| Save edited rows | `PUT /api/v1/exams/grade-sheets/{paper}/draft/` |
+| Submit, approve or review a change request | `POST /api/v1/exams/grade-sheets/{paper}/transition/` |
+
 ## Attendance
 
 **Attendance → Take attendance**-এ class, section ও date নির্বাচন করুন। Present, Absent, Late বা Excused বেছে নিলে summary সঙ্গে সঙ্গে বদলাবে। **Mark unmarked present** আগে চিহ্নিত সারিগুলো রেখে খালি সারিগুলো Present করে। **Save attendance** বদলানো সারিগুলো একবারে পাঠায়।
