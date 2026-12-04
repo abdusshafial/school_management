@@ -21,9 +21,12 @@ CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = True
 REFRESH_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
-SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "300"))
+try:
+    SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "300"))
+except ValueError as error:
+    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be a nonnegative integer.") from error
 if SECURE_HSTS_SECONDS < 0:
-    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be zero or positive.")
+    raise ImproperlyConfigured("DJANGO_HSTS_SECONDS must be a nonnegative integer.")
 
 if os.getenv("DJANGO_TRUST_HTTPS_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
