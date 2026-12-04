@@ -1,6 +1,8 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from common.query import RecordIdField
+
 from ..models import Attendance
 
 
@@ -13,20 +15,23 @@ class AttendanceSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class AttendanceEntrySerializer(serializers.Serializer):
-    enrollment = serializers.IntegerField(min_value=1)
-    status = serializers.ChoiceField(choices=Attendance.Status.choices)
-
-
-class BulkAttendanceSerializer(serializers.Serializer):
-    section = serializers.IntegerField(min_value=1)
+class AttendanceRegisterSerializer(serializers.Serializer):
+    section = RecordIdField()
     date = serializers.DateField()
-    entries = AttendanceEntrySerializer(many=True, allow_empty=False, max_length=1000)
 
     def validate_date(self, date):
         if date > timezone.localdate():
             raise serializers.ValidationError("Use today or an earlier date.")
         return date
+
+
+class AttendanceEntrySerializer(serializers.Serializer):
+    enrollment = RecordIdField()
+    status = serializers.ChoiceField(choices=Attendance.Status.choices)
+
+
+class BulkAttendanceSerializer(AttendanceRegisterSerializer):
+    entries = AttendanceEntrySerializer(many=True, allow_empty=False, max_length=1000)
 
     def validate_entries(self, entries):
         if len({entry["enrollment"] for entry in entries}) != len(entries):

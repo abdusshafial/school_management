@@ -6,14 +6,17 @@ from apps.students.access import scope_enrollments
 from common.permissions import SCHOOL_OFFICE, Role, SchoolRolePermission
 
 from ..models import Attendance
-from ..services import save_attendance
-from .serializers import AttendanceSerializer, BulkAttendanceSerializer
+from ..services import attendance_register, save_attendance
+from .serializers import AttendanceRegisterSerializer, AttendanceSerializer, BulkAttendanceSerializer
+
+
+REGISTER_ROLES = (*SCHOOL_OFFICE, Role.TEACHER)
 
 
 class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = (SchoolRolePermission,)
-    write_roles = (*SCHOOL_OFFICE, Role.TEACHER)
-    read_roles = (*write_roles, Role.GUARDIAN, Role.STUDENT)
+    write_roles = REGISTER_ROLES
+    read_roles = (*REGISTER_ROLES, Role.GUARDIAN, Role.STUDENT)
     serializer_class = AttendanceSerializer
 
     def get_queryset(self):
@@ -23,9 +26,15 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
         if section.isdecimal():
             records = records.filter(enrollment__section_id=section)
         if date:
-            date = BulkAttendanceSerializer().fields["date"].run_validation(date)
+            date = AttendanceRegisterSerializer().fields["date"].run_validation(date)
             records = records.filter(date=date)
         return scope_enrollments(records, self.request.user, prefix="enrollment__")
+
+    @action(detail=False, methods=["get"], read_roles=REGISTER_ROLES)
+    def register(self, request):
+        serializer = AttendanceRegisterSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        return Response(attendance_register(user=request.user, **serializer.validated_data))
 
     @action(detail=False, methods=["post"])
     def bulk(self, request):
