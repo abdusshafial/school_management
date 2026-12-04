@@ -133,6 +133,8 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
   const changed = values.flatMap((value, index) => JSON.stringify(value) !== JSON.stringify(initial[index]) ? [index] : [])
   const invalid = preview.some(row => row.invalid.length)
   const incomplete = preview.filter(row => row.missing.length).length
+  const canSubmit = !busy && !invalid && !incomplete && !changed.length
+    && sheet.rows.length > 0 && sheet.bands.length > 0
 
   function edit(index, data) {
     setConfirmSubmit(false)
@@ -198,9 +200,10 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
         <button className="button secondary" disabled={busy || invalid || !changed.length} onClick={saveDraft}>Save as Draft</button>
         {confirmSubmit ? <>
           <button className="button secondary" disabled={busy} onClick={() => setConfirmSubmit(false)}>Cancel</button>
-          <button className="button primary" disabled={busy} onClick={() => transition('submit')}>Confirm and lock</button>
-        </> : <button className="button primary" disabled={busy || invalid || incomplete > 0 || changed.length > 0 ||
-          !sheet.rows.length || !sheet.bands.length} onClick={() => setConfirmSubmit(true)}>Submit Grade Sheet</button>}
+          <button className="button primary" disabled={!canSubmit}
+            onClick={() => transition('submit')}>Confirm and lock</button>
+        </> : <button className="button primary" disabled={!canSubmit}
+          onClick={() => setConfirmSubmit(true)}>Submit Grade Sheet</button>}
       </div>
     </div>}
     {!draft && <div className="record-form">
