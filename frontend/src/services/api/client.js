@@ -1,4 +1,5 @@
-const base = '/api/v1/'
+const apiOrigin = import.meta.env.VITE_API_ORIGIN?.trim().replace(/\/+$/, '')
+const base = (apiOrigin || '') + '/api/v1/'
 const signInMessage = 'Your session has ended. Sign in again.'
 const listeners = new Set()
 const tabChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('school-desk-auth') : null
@@ -49,7 +50,7 @@ async function fetchJson(path, { body, headers, token, responseType, ...options 
   try {
     response = await fetch(base + path, {
       ...options,
-      credentials: 'same-origin',
+      credentials: apiOrigin ? 'include' : 'same-origin',
       headers: {
         Accept: 'application/json',
         ...(body === undefined || multipart ? {} : { 'Content-Type': 'application/json' }),
