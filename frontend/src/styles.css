@@ -258,6 +258,8 @@ tbody tr:hover { background: #f8fbf9; }
   .report-card .table-scroll { overflow: visible; }
   .report-card thead { display: table-header-group; }
   .report-card tr, .report-card dl { break-inside: avoid; }
-  .report-card table { font-size: 9pt; }
-  .report-card th, .report-card td { padding: .45rem .55rem; }
+  .report-card table { font-size: 9pt; min-width: 0; width: 100%; }
+  .report-card th, .report-card td { padding: .45rem .55rem; white-space: normal; overflow-wrap: anywhere; }
+  .report-card .report-heading { break-after: avoid; }
+  .report-card .report-totals { margin-top: .75rem; }
 }
