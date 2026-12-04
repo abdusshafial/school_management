@@ -4,6 +4,7 @@ import { dateTimeLabel } from '../../../components/shared/format'
 import Status from '../../../components/ui/Status'
 import { configureGradeSheet, getGradeSheet, saveGradeDraft, transitionGradeSheet } from '../../../services/api/exams.api'
 import GradeSheetSetup from './GradeSheetSetup'
+import { currentGrade, previewAverages } from '../gradePreview'
 
 const tones = { draft: 'neutral', submitted: 'warning', approved: 'positive', pending: 'warning', rejected: 'negative' }
 const labels = { draft: 'Draft', submitted: 'Submitted', approved: 'Approved', pending: 'Pending', rejected: 'Rejected' }
@@ -92,35 +93,6 @@ function entryValue(row, sheet) {
   }
 }
 
-function currentGrade(value, sheet) {
-  if (value.absent) return { grade: 'Absent', point: 0, missing: [], invalid: [] }
-  if (sheet.mode === 'rating') {
-    const rating = sheet.criteria.find(item => item.label === value.rating)
-    return rating ? { grade: rating.label, point: rating.passed ? Number(rating.point) : 0, missing: [], invalid: [] } :
-      { missing: ['Observation rating'], invalid: [] }
-  }
-  const missing = []
-  const invalid = []
-  let total = 0
-  sheet.criteria.forEach((item, index) => {
-    const mark = value.marks[index]
-    if (mark === '') missing.push(item.label)
-    else if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(mark) || Number(mark) > Number(item.maximum)) invalid.push(index)
-    else total += Math.round(Number(mark) * 100)
-  })
-  const maximum = Math.round(Number(sheet.max_marks) * 100)
-  const percent = total * 100 / maximum
-  const metrics = { total: (total / 100).toFixed(2), percent: percent.toFixed(2), missing, invalid }
-  if (invalid.length || missing.length || !sheet.bands.length) return metrics
-  const band = sheet.bands.find(item => total * 10000 >= Math.round(Number(item.minimum) * 100) * maximum)
-  if (total < Math.round(Number(sheet.pass_marks) * 100)) return { ...metrics, grade: 'F', point: 0 }
-  return { ...metrics, grade: band.letter, point: Number(band.point) }
-}
-
-function gradeAverage(points, weight) {
-  return weight ? (points / weight + Number.EPSILON).toFixed(2) : '—'
-}
-
 function GradeEntryTable({ sheet, busy, save, transition }) {
   const initial = sheet.rows.map(row => entryValue(row, sheet))
   const [values, setValues] = useState(initial)
@@ -162,9 +134,7 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
         <tbody>{sheet.rows.map((row, index) => {
           const value = values[index]
           const grade = preview[index]
-          const weight = grade.point == null ? 0 : Number(sheet.weight)
-          const termWeight = Number(row.other_weight) + weight
-          const termPoints = Number(row.other_points) + (grade.point ?? 0) * weight
+          const averages = previewAverages(row, grade.point, sheet.weight)
           const accessible = row.student_name + ' (' + (row.roll_no ?? row.enrollment) + ')'
           return <tr key={row.enrollment}>
             <th scope="row">{row.student_name}
@@ -187,9 +157,9 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
               onChange={event => edit(index, { absent: event.target.checked })} /></td>
             {marks && <><td>{grade.total ?? '—'}</td><td>{grade.percent != null ? grade.percent + '%' : '—'}</td></>}
             <td>{grade.grade ?? '—'}</td><td>{grade.point != null ? grade.point.toFixed(2) : '—'}</td>
-            <td>{gradeAverage(termPoints, termWeight)}
-              <small className="row-caption">{row.other_count + Number(weight > 0)} / {sheet.paper_count} papers</small></td>
-            <td>{gradeAverage(termPoints + Number(row.history_points), termWeight + Number(row.history_weight))}</td>
+            <td>{averages.gpa}
+              <small className="row-caption">{averages.paperCount} / {sheet.paper_count} papers</small></td>
+            <td>{averages.cgpa}</td>
           </tr>
         })}</tbody>
       </table></div>}
