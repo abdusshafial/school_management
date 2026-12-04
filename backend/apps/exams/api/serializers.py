@@ -3,7 +3,7 @@ from rest_framework import serializers
 from django.utils import timezone
 
 from common.permissions import Role
-from common.query import RecordIdField
+from common.query import RecordIdField, SearchQuery
 
 from apps.academic.models import Subject
 
@@ -108,6 +108,10 @@ class ExamSessionSerializer(serializers.ModelSerializer):
                 if field in attrs and attrs[field].pk != getattr(self.instance, field + "_id"):
                     raise serializers.ValidationError({field: "This field is fixed once a paper is scheduled."})
         return attrs
+
+
+class ReportCardQuery(SearchQuery):
+    pass
 
 
 class ExamResultSerializer(serializers.ModelSerializer):

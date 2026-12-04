@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from apps.students.access import scope_enrollments
 from common.permissions import SCHOOL_OFFICE, Role, SchoolRolePermission
+from common.query import list_filters
 from common.viewsets import SchoolRecordsViewSet
 
 from ..models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
@@ -15,7 +16,7 @@ from ..services import (
 from .serializers import (
     CalculateResultSerializer, ExamResultSerializer, ExamSerializer, ExamSessionSerializer,
     GradeBandSerializer, GradingSchemeSerializer, MarksSheetQuery, MarksSheetSubmitSerializer,
-    ReportCardDetailSerializer, ResultSerializer,
+    ReportCardDetailSerializer, ReportCardQuery, ResultSerializer,
 )
 
 MARKS_ROLES = (*SCHOOL_OFFICE, Role.TEACHER)
@@ -104,6 +105,13 @@ class ExamResultViewSet(viewsets.ReadOnlyModelViewSet):
             "enrollment__student", "enrollment__section__grade", "enrollment__section__year",
             "session__year", "session__grading_scheme",
         ).order_by("-calculated_at", "pk")
+        filters = list_filters(self, ReportCardQuery)
+        if term := filters.get("search"):
+            results = results.filter(
+                Q(session__title__icontains=term)
+                | Q(enrollment__student__full_name__icontains=term)
+                | Q(enrollment__student__student_number__icontains=term)
+            )
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):
             results = results.filter(published_at__isnull=False)
         return scope_enrollments(results, user, prefix="enrollment__")
