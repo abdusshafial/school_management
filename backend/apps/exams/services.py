@@ -133,7 +133,9 @@ def student_marks_sheet(paper):
         mark_status=Subquery(marks.values("status")[:1]),
         mark_value=Subquery(marks.values("marks")[:1]),
         locked=Exists(published),
-    ).values_list("pk", "student__full_name", "roll_no", "mark_status", "mark_value", "locked")
+    ).order_by("roll_no", "student__full_name", "pk").values_list(
+        "pk", "student__full_name", "roll_no", "mark_status", "mark_value", "locked",
+    )
     return {
         "paper": paper.pk, "title": paper.title, "subject_name": paper.subject.name,
         "section_label": str(paper.section), "max_marks": str(paper.max_marks),
