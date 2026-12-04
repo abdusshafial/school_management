@@ -30,6 +30,10 @@ def save_subject_marks(serializer):
             session_id=paper.session_id, enrollment=enrollment, published_at__isnull=False
         ).exists():
             raise ValidationError("Marks for a published result are locked.")
+    if previous is not None:
+        serializer.instance = Result.objects.select_related("enrollment").get(pk=previous.pk)
+        serializer.instance.exam = paper
+        serializer.validate(serializer.validated_data)
     return serializer.save()
 
 

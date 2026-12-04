@@ -1,13 +1,17 @@
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 
 from django.test import TestCase
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.academic.models import ClassLevel, SchoolYear, Section, Subject
 from apps.accounts.models import User
 from apps.attendance.models import Attendance
+from apps.exams.api.serializers import ResultSerializer
+from apps.exams.services import save_subject_marks
 from apps.exams.models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
 from apps.students.models import Enrollment, Promotion, Student
 
@@ -128,6 +132,22 @@ class RegisterAndReportTests(TestCase):
         self.assertEqual(self.client.post(
             sheet, {"paper": self.paper.pk, "entries": [entry]}, format="json",
         ).status_code, 400)
+
+    def test_stale_partial_score_cannot_overwrite_an_absence(self):
+        recorded = Result.objects.create(exam=self.paper, enrollment=self.enrollment, marks=70)
+        editing = ResultSerializer(
+            instance=recorded, data={"marks": "81.00"}, partial=True,
+            context={"request": SimpleNamespace(user=self.teacher)},
+        )
+        self.assertTrue(editing.is_valid(), editing.errors)
+        Result.objects.filter(pk=recorded.pk).update(status=Result.Status.ABSENT, marks=None)
+
+        with self.assertRaises(ValidationError):
+            save_subject_marks(editing)
+
+        recorded.refresh_from_db()
+        self.assertEqual(recorded.status, Result.Status.ABSENT)
+        self.assertIsNone(recorded.marks)
 
     def test_paper_date_cannot_change_after_legacy_marks(self):
         Result.objects.create(exam=self.paper, enrollment=self.enrollment, marks=75)
