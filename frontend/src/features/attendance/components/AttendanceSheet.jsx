@@ -46,6 +46,10 @@ export default function AttendanceSheet() {
   }, [section, date, revision])
 
   const availableSections = options?.sections.filter(row => String(row.grade) === grade)
+  const selectedSection = availableSections?.find(row => String(row.id) === section)
+  const today = schoolDate()
+  const latestDate = selectedSection?.year_ends_on < today ? selectedSection.year_ends_on : today
+  const futureSection = selectedSection?.year_starts_on > today
   const rows = sheet?.rows ?? []
   const summary = Object.fromEntries(registerStatuses.map(({ value }) => [value, 0]))
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
@@ -94,16 +98,25 @@ export default function AttendanceSheet() {
       </select></label>
       <label>Section<select value={section} disabled={!grade || pending} onChange={event => {
         clearRegister()
+        const next = availableSections?.find(row => String(row.id) === event.target.value)
         setSection(event.target.value)
+        if (!next) return
+        if (next.year_starts_on > today) setDate('')
+        else {
+          const latest = next.year_ends_on < today ? next.year_ends_on : today
+          if (!date || date < next.year_starts_on || date > latest) setDate(latest)
+        }
       }}>
         <option value="">Select a section</option>
         {availableSections?.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
       </select></label>
-      <label>Date<input type="date" value={date} required max={schoolDate()} disabled={pending} onChange={event => {
+      <label>Date<input type="date" value={date} required min={selectedSection?.year_starts_on}
+        max={latestDate} disabled={pending || futureSection} onChange={event => {
         clearRegister()
         setDate(event.target.value)
       }} /></label>
     </div>
+    {futureSection && <div className="empty">The selected school year has yet to start.</div>}
     {optionError && <Feedback message={optionError} action={() => reload(value => value + 1)} />}
     {error && <Feedback message={error} action={!sheet ? () => { clearRegister(); reload(value => value + 1) } : undefined} />}
     {(!options && !optionError || section && date && !sheet && !error) && <Loading />}

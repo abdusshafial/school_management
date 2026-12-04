@@ -30,6 +30,8 @@ class ClassLevelSerializer(serializers.ModelSerializer):
 
 class SectionSerializer(serializers.ModelSerializer):
     label = serializers.StringRelatedField(source="*", read_only=True)
+    year_starts_on = serializers.DateField(source="year.starts_on", read_only=True)
+    year_ends_on = serializers.DateField(source="year.ends_on", read_only=True)
     teachers = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(role=User.Role.TEACHER, is_active=True, is_superuser=False),
         many=True,
@@ -38,7 +40,7 @@ class SectionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Section
-        fields = ("id", "label", "year", "grade", "name", "teachers")
+        fields = ("id", "label", "year", "grade", "name", "teachers", "year_starts_on", "year_ends_on")
 
     def validate(self, attrs):
         if self.instance:
