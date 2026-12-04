@@ -21,6 +21,8 @@ def save_subject_marks(serializer):
     enrollment = data.get("enrollment", getattr(previous, "enrollment", None))
     paper = lock_paper(paper)
     require_legacy_marks(paper)
+    if not marks_roster(paper).filter(pk=enrollment.pk).exists():
+        raise ValidationError({"enrollment": "Choose a student on the paper's dated roster."})
     if paper.session_id:
         if ExamResult.objects.filter(
             session_id=paper.session_id, enrollment=enrollment, published_at__isnull=False

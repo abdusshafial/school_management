@@ -99,6 +99,15 @@ class RegisterAndReportTests(TestCase):
             [self.peer.pk, self.enrollment.pk],
         )
 
+    def test_direct_marks_reject_enrollment_after_exam(self):
+        self.peer.joined_on = self.today + timedelta(days=1)
+        self.peer.save(update_fields=("joined_on",))
+        response = self.client.post("/api/v1/exams/results/", {
+            "exam": self.paper.pk, "enrollment": self.peer.pk, "marks": "60.00",
+        }, format="json")
+        self.assertEqual(response.status_code, 400, response.content)
+        self.assertIn("enrollment", response.json())
+
     def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
         sheet = "/api/v1/exams/results/sheet/"
         self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")
