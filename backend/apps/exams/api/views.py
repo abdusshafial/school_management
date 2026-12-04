@@ -112,6 +112,8 @@ class ExamResultViewSet(viewsets.ReadOnlyModelViewSet):
                 | Q(enrollment__student__full_name__icontains=term)
                 | Q(enrollment__student__student_number__icontains=term)
             )
+        if "session" in filters:
+            results = results.filter(session_id=filters["session"])
         if "status" in filters:
             results = results.filter(published_at__isnull=filters["status"] == "draft")
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):

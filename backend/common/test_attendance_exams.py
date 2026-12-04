@@ -219,6 +219,8 @@ class RegisterAndReportTests(TestCase):
         self.client.force_authenticate(self.office)
         self.assertEqual(self.client.get(cards, {"status": "draft"}).json()["count"], 1)
         self.assertEqual(self.client.get(cards, {"status": "published"}).json()["count"], 1)
+        self.assertEqual(self.client.get(cards, {"session": self.session.pk}).json()["count"], 2)
+        self.assertEqual(self.client.get(cards, {"session": "bad"}).status_code, 400)
         self.client.force_authenticate(self.parent)
         self.assertEqual(self.client.get(cards, {"status": "draft"}).json()["count"], 0)
 

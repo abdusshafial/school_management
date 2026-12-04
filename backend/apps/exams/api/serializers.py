@@ -112,6 +112,7 @@ class ExamSessionSerializer(serializers.ModelSerializer):
 
 class ReportCardQuery(SearchQuery):
     status = serializers.ChoiceField(choices=("draft", "published"), required=False)
+    session = RecordIdField(required=False)
 
 
 class ExamResultSerializer(serializers.ModelSerializer):
