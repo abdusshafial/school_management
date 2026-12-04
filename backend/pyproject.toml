@@ -15,5 +15,11 @@ dependencies = [
     "Pillow>=13,<14",
 ]
 
+[project.optional-dependencies]
+production = [
+    "gunicorn>=23; sys_platform != 'win32'",
+    "django-cors-headers>=4.7,<5",
+]
+
 [tool.setuptools.packages.find]
 include = ["apps*", "common*", "config*"]
