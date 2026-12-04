@@ -171,6 +171,18 @@ class RegisterAndReportTests(TestCase):
         detail = self.client.get(f"/api/v1/exams/report-cards/{response.json()['id']}/")
         self.assertEqual(detail.json()["cgpa"], {"value": "5.00", "scale": "5.00", "sessions": 1})
 
+    def test_history_date_ranges_include_their_boundaries(self):
+        yesterday = self.today - timedelta(days=1)
+        Attendance.objects.bulk_create([
+            Attendance(enrollment=self.enrollment, date=date, status=Attendance.Status.PRESENT)
+            for date in (yesterday, self.today)
+        ])
+        history = "/api/v1/attendance/records/"
+        self.assertEqual(self.client.get(history, {"date_from": yesterday, "date_to": self.today}).json()["count"], 2)
+        self.assertEqual(self.client.get(history, {"date_from": self.today}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"date_to": yesterday}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"date_from": self.today, "date_to": yesterday}).status_code, 400)
+
     def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
         max_four = GradingScheme.objects.create(name="Four point", version=1)
         GradeBand.objects.create(scheme=max_four, min_percent=80, letter="A", point=4)

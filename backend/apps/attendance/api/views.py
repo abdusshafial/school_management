@@ -31,6 +31,10 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
             records = records.filter(status=filters["status"])
         if "date" in filters:
             records = records.filter(date=filters["date"])
+        if "date_from" in filters:
+            records = records.filter(date__gte=filters["date_from"])
+        if "date_to" in filters:
+            records = records.filter(date__lte=filters["date_to"])
         return scope_enrollments(records, self.request.user, prefix="enrollment__")
 
     @action(detail=False, methods=["get"], read_roles=REGISTER_ROLES)

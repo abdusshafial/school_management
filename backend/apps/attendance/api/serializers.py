@@ -29,6 +29,13 @@ class AttendanceHistoryQuery(serializers.Serializer):
     section = RecordIdField(required=False)
     status = serializers.ChoiceField(choices=Attendance.Status.choices, required=False)
     date = serializers.DateField(required=False)
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        if "date_from" in attrs and "date_to" in attrs and attrs["date_from"] > attrs["date_to"]:
+            raise serializers.ValidationError({"date_to": "Choose the start date or a later date."})
+        return attrs
 
 
 class AttendanceEntrySerializer(serializers.Serializer):
