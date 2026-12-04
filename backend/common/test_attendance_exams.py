@@ -76,6 +76,18 @@ class RegisterAndReportTests(TestCase):
         self.assertEqual(self.client.get(register, query).status_code, 403)
         self.assertEqual(self.client.get("/api/v1/attendance/records/").json()["count"], 1)
 
+    def test_history_filters_and_preserves_detail_access(self):
+        record = Attendance.objects.create(
+            enrollment=self.enrollment, date=self.today, status=Attendance.Status.PRESENT,
+        )
+        history = "/api/v1/attendance/records/"
+        for query in ({"section": "bad"}, {"section": 2 ** 63}, {"date": "bad"}):
+            with self.subTest(query=query):
+                self.assertEqual(self.client.get(history, query).status_code, 400)
+        self.assertEqual(self.client.get(history, {"section": self.other_section.pk}).json()["count"], 0)
+        self.assertEqual(self.client.get(history, {"date": self.today}).json()["count"], 1)
+        self.assertEqual(self.client.get(f"{history}{record.pk}/", {"date": "bad"}).status_code, 200)
+
     def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
         sheet = "/api/v1/exams/results/sheet/"
         self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")

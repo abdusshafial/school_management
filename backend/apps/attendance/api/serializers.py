@@ -25,6 +25,11 @@ class AttendanceRegisterSerializer(serializers.Serializer):
         return date
 
 
+class AttendanceHistoryQuery(serializers.Serializer):
+    section = RecordIdField(required=False)
+    date = serializers.DateField(required=False)
+
+
 class AttendanceEntrySerializer(serializers.Serializer):
     enrollment = RecordIdField()
     status = serializers.ChoiceField(choices=Attendance.Status.choices)

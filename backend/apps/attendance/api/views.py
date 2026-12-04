@@ -4,10 +4,13 @@ from rest_framework.response import Response
 
 from apps.students.access import scope_enrollments
 from common.permissions import SCHOOL_OFFICE, Role, SchoolRolePermission
+from common.query import list_filters
 
 from ..models import Attendance
 from ..services import attendance_register, save_attendance
-from .serializers import AttendanceRegisterSerializer, AttendanceSerializer, BulkAttendanceSerializer
+from .serializers import (
+    AttendanceHistoryQuery, AttendanceRegisterSerializer, AttendanceSerializer, BulkAttendanceSerializer,
+)
 
 
 REGISTER_ROLES = (*SCHOOL_OFFICE, Role.TEACHER)
@@ -21,13 +24,11 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         records = Attendance.objects.select_related("enrollment__student")
-        section = self.request.query_params.get("section", "")
-        date = self.request.query_params.get("date")
-        if section.isdecimal():
-            records = records.filter(enrollment__section_id=section)
-        if date:
-            date = AttendanceRegisterSerializer().fields["date"].run_validation(date)
-            records = records.filter(date=date)
+        filters = list_filters(self, AttendanceHistoryQuery)
+        if "section" in filters:
+            records = records.filter(enrollment__section_id=filters["section"])
+        if "date" in filters:
+            records = records.filter(date=filters["date"])
         return scope_enrollments(records, self.request.user, prefix="enrollment__")
 
     @action(detail=False, methods=["get"], read_roles=REGISTER_ROLES)
