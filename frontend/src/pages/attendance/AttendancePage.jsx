@@ -7,7 +7,21 @@ import { attendanceOptions } from '../../features/attendance/statuses'
 import { column } from '../fields'
 
 const tones = { present: 'positive', absent: 'negative', late: 'warning' }
+function AttendanceHistoryFilters({ value, change }) {
+  return <div className="filters report-filters">
+    <label>Status<select value={value.status ?? ''} onChange={event => change({ ...value, status: event.target.value })}>
+      <option value="">All statuses</option>
+      {attendanceOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+    </select></label>
+    <label>From<input type="date" value={value.date_from ?? ''} max={value.date_to || undefined}
+      onChange={event => change({ ...value, date_from: event.target.value })} /></label>
+    <label>Through<input type="date" value={value.date_to ?? ''} min={value.date_from || undefined}
+      onChange={event => change({ ...value, date_to: event.target.value })} /></label>
+  </div>
+}
+
 export const attendanceRecords = {
+  filters: AttendanceHistoryFilters,
   path: 'attendance/records/', title: 'Attendance history',
   search: true, searchLabel: 'Search attendance by student', searchPlaceholder: 'Student name or ID',
   columns: [
