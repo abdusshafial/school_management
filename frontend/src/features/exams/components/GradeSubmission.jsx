@@ -208,6 +208,12 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
     </div>}
     {!draft && <div className="record-form">
       <p>{sheet.status === 'approved' ? 'Approved grades are locked.' : 'Submitted grades are locked.'}</p>
+      <dl className="report-metadata">
+        {sheet.submitted_at && <div><dt>Submitted</dt><dd>{sheet.submitted_by ?? 'Former staff member'}
+          <small className="row-caption">{dateTimeLabel(sheet.submitted_at)}</small></dd></div>}
+        {sheet.approved_at && <div><dt>Approved</dt><dd>{sheet.approved_by ?? 'Former staff member'}
+          <small className="row-caption">{dateTimeLabel(sheet.approved_at)}</small></dd></div>}
+      </dl>
       {pending && <p><strong>Pending change request</strong><br />{pending.reason}</p>}
       {sheet.can_approve && <div className="record-actions">
         {pending ? <>
