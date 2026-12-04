@@ -62,7 +62,9 @@ def sheet_payload(paper, user, sheet=None):
             **base, "configured": False, "revision": 0,
             "can_configure": user.school_role in SCHOOL_OFFICE and bool(paper.session_id) and not paper.results.exists(),
         }
-    roster = list(sheet_roster(sheet).values_list("pk", "student__full_name", "roll_no", "student_id"))
+    roster = list(sheet_roster(sheet).order_by("roll_no", "student__full_name", "pk").values_list(
+        "pk", "student__full_name", "roll_no", "student_id",
+    ))
     entries = {entry.enrollment_id: entry for entry in sheet.entries.all()}
     bands = list(paper.session.grading_scheme.bands.all())
     if not bands or bands[-1].min_percent != 0:
