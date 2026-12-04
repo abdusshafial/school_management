@@ -112,6 +112,8 @@ class ExamResultViewSet(viewsets.ReadOnlyModelViewSet):
                 | Q(enrollment__student__full_name__icontains=term)
                 | Q(enrollment__student__student_number__icontains=term)
             )
+        if "status" in filters:
+            results = results.filter(published_at__isnull=filters["status"] == "draft")
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):
             results = results.filter(published_at__isnull=False)
         return scope_enrollments(results, user, prefix="enrollment__")

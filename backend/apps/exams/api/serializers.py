@@ -111,7 +111,7 @@ class ExamSessionSerializer(serializers.ModelSerializer):
 
 
 class ReportCardQuery(SearchQuery):
-    pass
+    status = serializers.ChoiceField(choices=("draft", "published"), required=False)
 
 
 class ExamResultSerializer(serializers.ModelSerializer):

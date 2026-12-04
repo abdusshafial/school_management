@@ -208,6 +208,20 @@ class RegisterAndReportTests(TestCase):
                 self.assertEqual(self.client.get(cards, {"search": term}).json()["count"], 1)
         self.assertEqual(self.client.get(cards, {"search": "report-02"}).json()["count"], 0)
 
+    def test_publication_filters_respect_guardian_visibility(self):
+        ExamResult.objects.create(
+            session=self.session, enrollment=self.enrollment, total_marks=80, gpa=5, passed=True,
+        )
+        ExamResult.objects.create(
+            session=self.session, enrollment=self.peer, total_marks=0, gpa=0, passed=False, published_at=timezone.now(),
+        )
+        cards = "/api/v1/exams/report-cards/"
+        self.client.force_authenticate(self.office)
+        self.assertEqual(self.client.get(cards, {"status": "draft"}).json()["count"], 1)
+        self.assertEqual(self.client.get(cards, {"status": "published"}).json()["count"], 1)
+        self.client.force_authenticate(self.parent)
+        self.assertEqual(self.client.get(cards, {"status": "draft"}).json()["count"], 0)
+
     def test_cgpa_uses_published_weighted_history_on_comparable_scales(self):
         max_four = GradingScheme.objects.create(name="Four point", version=1)
         GradeBand.objects.create(scheme=max_four, min_percent=80, letter="A", point=4)
