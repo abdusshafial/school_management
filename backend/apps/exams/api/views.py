@@ -7,11 +7,19 @@ from apps.students.access import scope_enrollments
 from common.permissions import SCHOOL_OFFICE, Role, SchoolRolePermission
 from common.viewsets import SchoolRecordsViewSet
 
-from ..models import Exam, ExamResult, ExamSession, Result
-from ..services import calculate_exam_result, save_subject_marks
-from .serializers import CalculateResultSerializer, ExamResultSerializer, ExamSerializer, ExamSessionSerializer, ResultSerializer
+from ..models import Exam, ExamResult, ExamSession, GradeBand, GradingScheme, Result
+from ..services import (
+    calculate_exam_result, marks_paper, save_exam_paper, save_exam_session, save_grade_band, save_grading_scheme,
+    save_marks_sheet, save_subject_marks, student_marks_sheet,
+)
+from .serializers import (
+    CalculateResultSerializer, ExamResultSerializer, ExamSerializer, ExamSessionSerializer,
+    GradeBandSerializer, GradingSchemeSerializer, MarksSheetQuery, MarksSheetSubmitSerializer,
+    ReportCardDetailSerializer, ResultSerializer,
+)
 
-ACADEMIC_ROLES = (*SCHOOL_OFFICE, Role.TEACHER, Role.GUARDIAN, Role.STUDENT)
+MARKS_ROLES = (*SCHOOL_OFFICE, Role.TEACHER)
+ACADEMIC_ROLES = (*MARKS_ROLES, Role.GUARDIAN, Role.STUDENT)
 
 
 class ExamViewSet(SchoolRecordsViewSet):
@@ -21,17 +29,20 @@ class ExamViewSet(SchoolRecordsViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        exams = Exam.objects.select_related("section__grade", "section__year", "subject")
+        exams = Exam.objects.select_related("section__grade", "section__year", "subject", "session")
         if user.school_role == Role.TEACHER:
             return exams.filter(section__teachers=user)
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):
             return scope_enrollments(exams, user, prefix="section__enrollments__").distinct()
         return exams
 
+    def persist(self, serializer):
+        save_exam_paper(serializer)
+
 
 class ResultViewSet(SchoolRecordsViewSet):
     read_roles = ACADEMIC_ROLES
-    write_roles = (*SCHOOL_OFFICE, Role.TEACHER)
+    write_roles = MARKS_ROLES
     serializer_class = ResultSerializer
 
     def get_queryset(self):
@@ -49,11 +60,24 @@ class ResultViewSet(SchoolRecordsViewSet):
     def persist(self, serializer):
         save_subject_marks(serializer)
 
+    @action(detail=False, methods=["get", "post"], read_roles=MARKS_ROLES)
+    def sheet(self, request):
+        if request.method == "GET":
+            serializer = MarksSheetQuery(data=request.query_params)
+            serializer.is_valid(raise_exception=True)
+            return Response(student_marks_sheet(marks_paper(request.user, serializer.validated_data["paper"])))
+        serializer = MarksSheetSubmitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response({"saved": save_marks_sheet(user=request.user, **serializer.validated_data)})
+
 
 class ExamSessionViewSet(SchoolRecordsViewSet):
     read_roles = write_roles = SCHOOL_OFFICE
-    queryset = ExamSession.objects.order_by("-year__starts_on", "title", "pk")
+    queryset = ExamSession.objects.select_related("class_level", "year", "grading_scheme").order_by("-year__starts_on", "title", "pk")
     serializer_class = ExamSessionSerializer
+
+    def persist(self, serializer):
+        save_exam_session(serializer)
 
     @action(detail=True, methods=["post"])
     def result(self, request, pk=None):
@@ -63,7 +87,7 @@ class ExamSessionViewSet(SchoolRecordsViewSet):
             session=self.get_object(), enrollment=serializer.validated_data["enrollment"],
             publisher=request.user if serializer.validated_data["publish"] else None,
         )
-        return Response(ExamResultSerializer(result).data)
+        return Response(ReportCardDetailSerializer(result).data)
 
 
 class ExamResultViewSet(viewsets.ReadOnlyModelViewSet):
@@ -71,9 +95,33 @@ class ExamResultViewSet(viewsets.ReadOnlyModelViewSet):
     read_roles = ACADEMIC_ROLES
     serializer_class = ExamResultSerializer
 
+    def get_serializer_class(self):
+        return ReportCardDetailSerializer if self.action == "retrieve" else ExamResultSerializer
+
     def get_queryset(self):
         user = self.request.user
-        results = ExamResult.objects.select_related("enrollment__student", "session").order_by("-calculated_at", "pk")
+        results = ExamResult.objects.select_related(
+            "enrollment__student", "enrollment__section__grade", "enrollment__section__year",
+            "session__year", "session__grading_scheme",
+        ).order_by("-calculated_at", "pk")
         if user.school_role in (Role.GUARDIAN, Role.STUDENT):
             results = results.filter(published_at__isnull=False)
         return scope_enrollments(results, user, prefix="enrollment__")
+
+
+class GradingSchemeViewSet(SchoolRecordsViewSet):
+    read_roles = write_roles = SCHOOL_OFFICE
+    serializer_class = GradingSchemeSerializer
+    queryset = GradingScheme.objects.order_by("name", "-version", "pk")
+
+    def persist(self, serializer):
+        save_grading_scheme(serializer)
+
+
+class GradeBandViewSet(SchoolRecordsViewSet):
+    read_roles = write_roles = SCHOOL_OFFICE
+    serializer_class = GradeBandSerializer
+    queryset = GradeBand.objects.select_related("scheme").order_by("scheme__name", "-min_percent", "pk")
+
+    def persist(self, serializer):
+        save_grade_band(serializer)

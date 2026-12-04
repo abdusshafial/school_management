@@ -43,18 +43,20 @@ class Exam(models.Model):
                 raise ValidationError({"subject": "Choose a subject in the section’s curriculum."})
 
     def __str__(self):
-        return f"{self.title} � {self.section}"
+        return f"{self.title} · {self.section}"
 
 
 class Result(models.Model):
     class Status(models.TextChoices):
         SCORED = "scored", "Scored"
         ABSENT = "absent", "Absent"
+        RATED = "rated", "Rated"
 
     exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="results")
     enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="results")
     marks = models.DecimalField(max_digits=7, decimal_places=2, null=True, blank=True)
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.SCORED)
+    observation = models.JSONField(default=dict, editable=False)
     entered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True)
     updated_at = models.DateTimeField(null=True, blank=True)
 
@@ -64,7 +66,7 @@ class Result(models.Model):
             models.UniqueConstraint(fields=("exam", "enrollment"), name="unique_exam_result"),
             models.CheckConstraint(
                 condition=(
-                    Q(status="absent", marks__isnull=True)
+                    Q(status__in=("absent", "rated"), marks__isnull=True)
                     | Q(status="scored", marks__isnull=False, marks__gte=0)
                 ),
                 name="subject_marks_match_status",
@@ -135,6 +137,62 @@ class ExamResult(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("session", "enrollment"), name="unique_exam_session_result"),
             models.CheckConstraint(condition=Q(gpa__gte=0, total_marks__gte=0), name="exam_result_values_valid"),
+        ]
+
+
+
+class GradeSheet(models.Model):
+    class Mode(models.TextChoices):
+        MARKS = "marks", "Marks"
+        RATING = "rating", "Observation ratings"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SUBMITTED = "submitted", "Submitted"
+        APPROVED = "approved", "Approved"
+
+    paper = models.OneToOneField(Exam, on_delete=models.PROTECT, related_name="grade_sheet")
+    mode = models.CharField(max_length=6, choices=Mode.choices)
+    criteria = models.JSONField(default=list)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.DRAFT)
+    revision = models.PositiveIntegerField(default=0)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
+    submitted_at = models.DateTimeField(null=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
+    approved_at = models.DateTimeField(null=True)
+
+
+class GradeEntry(models.Model):
+    sheet = models.ForeignKey(GradeSheet, on_delete=models.PROTECT, related_name="entries")
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT)
+    marks = models.JSONField(default=list)
+    rating = models.CharField(max_length=80, blank=True)
+    absent = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("sheet", "enrollment"), name="unique_grade_sheet_entry"),
+        ]
+
+
+class GradeChangeRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    sheet = models.ForeignKey(GradeSheet, on_delete=models.PROTECT, related_name="change_requests")
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    requested_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True)
+    reviewed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        ordering = ("-requested_at", "-pk")
+        constraints = [
+            models.UniqueConstraint(fields=("sheet",), condition=Q(status="pending"), name="unique_pending_grade_change"),
         ]
 
 
