@@ -129,10 +129,16 @@ export default function AttendanceSheet() {
       </dl>
       <div className="sheet-toolbar">
         <span>{changes.length} unsaved</span>
-        <button className="button secondary" type="button" disabled={pending || !summary.unmarked} onClick={() => {
-          setSaved(false)
-          setValues(previous => Object.fromEntries(rows.map(row => [row.enrollment, previous[row.enrollment] || 'present'])))
-        }}>Mark unmarked present</button>
+        <div className="record-actions">
+          {changes.length > 0 && <button className="button secondary" type="button" disabled={pending} onClick={() => {
+            setValues(Object.fromEntries(rows.map(row => [row.enrollment, row.status])))
+            setError('')
+          }}>Discard edits</button>}
+          <button className="button secondary" type="button" disabled={pending || !summary.unmarked} onClick={() => {
+            setSaved(false)
+            setValues(previous => Object.fromEntries(rows.map(row => [row.enrollment, previous[row.enrollment] || 'present'])))
+          }}>Mark unmarked present</button>
+        </div>
       </div>
       <div className="table-scroll"><table>
         <thead><tr><th scope="col">Student</th><th scope="col">Status</th></tr></thead>
