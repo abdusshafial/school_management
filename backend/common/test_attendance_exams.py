@@ -86,6 +86,9 @@ class RegisterAndReportTests(TestCase):
                 self.assertEqual(self.client.get(history, query).status_code, 400)
         self.assertEqual(self.client.get(history, {"section": self.other_section.pk}).json()["count"], 0)
         self.assertEqual(self.client.get(history, {"date": self.today}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"status": "present"}).json()["count"], 1)
+        self.assertEqual(self.client.get(history, {"status": "absent"}).json()["count"], 0)
+        self.assertEqual(self.client.get(history, {"status": "unmarked"}).status_code, 400)
         self.assertEqual(self.client.get(f"{history}{record.pk}/", {"date": "bad"}).status_code, 200)
 
     def test_roll_order_places_assigned_rolls_first(self):

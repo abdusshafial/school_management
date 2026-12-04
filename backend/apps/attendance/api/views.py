@@ -27,6 +27,8 @@ class AttendanceViewSet(viewsets.ReadOnlyModelViewSet):
         filters = list_filters(self, AttendanceHistoryQuery)
         if "section" in filters:
             records = records.filter(enrollment__section_id=filters["section"])
+        if "status" in filters:
+            records = records.filter(status=filters["status"])
         if "date" in filters:
             records = records.filter(date=filters["date"])
         return scope_enrollments(records, self.request.user, prefix="enrollment__")
