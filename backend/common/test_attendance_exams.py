@@ -108,6 +108,24 @@ class RegisterAndReportTests(TestCase):
         self.assertEqual(response.status_code, 400, response.content)
         self.assertIn("enrollment", response.json())
 
+    def test_standalone_publication_locks_both_write_paths(self):
+        self.paper.session = None
+        self.paper.save(update_fields=("session",))
+        records = "/api/v1/exams/results/"
+        entry = {"enrollment": self.enrollment.pk, "marks": "70.00", "status": "scored"}
+        initial = self.client.post(records, {"exam": self.paper.pk, **entry}, format="json")
+        self.assertEqual(initial.status_code, 201, initial.content)
+        self.paper.results_published = True
+        self.paper.save(update_fields=("results_published",))
+        sheet = records + "sheet/"
+        self.assertTrue(self.client.get(sheet, {"paper": self.paper.pk}).json()["rows"][0]["locked"])
+        self.assertEqual(self.client.patch(
+            f"{records}{initial.json()['id']}/", {"marks": "75.00"}, format="json",
+        ).status_code, 400)
+        self.assertEqual(self.client.post(
+            sheet, {"paper": self.paper.pk, "entries": [entry]}, format="json",
+        ).status_code, 400)
+
     def test_marks_sheet_validates_atomically_and_locks_published_marks(self):
         sheet = "/api/v1/exams/results/sheet/"
         self.assertEqual(self.client.get(sheet, {"paper": self.paper.pk}).json()["max_marks"], "100.00")

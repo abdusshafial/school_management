@@ -21,6 +21,8 @@ def save_subject_marks(serializer):
     enrollment = data.get("enrollment", getattr(previous, "enrollment", None))
     paper = lock_paper(paper)
     require_legacy_marks(paper)
+    if paper.results_published:
+        raise ValidationError("Unpublish this standalone paper before editing its marks.")
     if not marks_roster(paper).filter(pk=enrollment.pk).exists():
         raise ValidationError({"enrollment": "Choose a student on the paper's dated roster."})
     if paper.session_id:
@@ -143,7 +145,8 @@ def student_marks_sheet(paper):
         "section_label": str(paper.section), "max_marks": str(paper.max_marks),
         "rows": [
             {"enrollment": pk, "student_name": name, "roll_no": roll,
-             "status": status, "marks": str(marks) if marks is not None else None, "locked": locked}
+             "status": status, "marks": str(marks) if marks is not None else None,
+             "locked": paper.results_published or locked}
             for pk, name, roll, status, marks, locked in roster
         ],
     }
@@ -153,6 +156,8 @@ def student_marks_sheet(paper):
 def save_marks_sheet(*, user, paper, entries):
     paper = lock_paper(marks_paper(user, paper))
     require_legacy_marks(paper)
+    if paper.results_published:
+        raise ValidationError("Unpublish this standalone paper before editing its marks.")
     if user.school_role == Role.TEACHER and not paper.section.teachers.filter(pk=user.pk).exists():
         raise ValidationError("You can enter marks for your assigned sections.")
     ids = {entry["enrollment"] for entry in entries}
