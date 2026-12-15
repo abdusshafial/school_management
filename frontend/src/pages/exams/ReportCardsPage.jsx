@@ -23,6 +23,8 @@ function PublicationFilters({ value, change }) {
   const { user } = useAuth()
   const canFilterSessions = office.includes(user.role)
   const sessions = useExamOptions(listExamSessions, canFilterSessions ? undefined : null)
+  const sessionPlaceholder = sessions.error ? 'Sessions unavailable' : !sessions.rows ? 'Loading sessions…' :
+    sessions.rows.length ? 'All sessions' : 'No sessions available'
 
   return <div className="filters report-filters">
     <label>Publication<select value={value.status ?? ''} onChange={event => change({ ...value, status: event.target.value })}>
@@ -30,9 +32,9 @@ function PublicationFilters({ value, change }) {
       <option value="draft">Drafts</option>
       <option value="published">Published</option>
     </select></label>
-    {canFilterSessions && <label>Exam session<select value={value.session ?? ''} disabled={!sessions.rows}
+    {canFilterSessions && <label>Exam session<select value={value.session ?? ''} disabled={!sessions.rows?.length}
       onChange={event => change({ ...value, session: event.target.value })}>
-      <option value="">{sessions.rows ? 'All sessions' : 'Loading sessions…'}</option>
+      <option value="">{sessionPlaceholder}</option>
       {sessions.rows?.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
     </select></label>}
     {sessions.error && <Feedback message={sessions.error} action={sessions.retry} />}
