@@ -14,6 +14,8 @@ const classField = reference('grade', 'Class', 'academic/classes/', { fixed: tru
 export const academicRecords = {
   years: {
     path: 'academic/years/', title: 'School years', singular: 'school year', write: office,
+    validate: ({ starts_on, ends_on }) => ends_on < starts_on
+      ? { ends_on: 'Use a date on or after the start date.' } : {},
     columns: [column('name', 'Name'), column('starts_on', 'Start date', row => dateLabel(row.starts_on)), column('ends_on', 'End date', row => dateLabel(row.ends_on))],
     fields: [field('name', 'Name', { maxLength: 30 }), field('starts_on', 'Start date', { type: 'date' }), field('ends_on', 'End date', { type: 'date' })],
   },
