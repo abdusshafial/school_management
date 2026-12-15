@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Feedback, Loading } from '../../../components/shared/Feedback'
 import { dateTimeLabel } from '../../../components/shared/format'
 import Status from '../../../components/ui/Status'
@@ -94,6 +94,7 @@ function entryValue(row, sheet) {
 }
 
 function GradeEntryTable({ sheet, busy, save, transition }) {
+  const errorPrefix = useId()
   const initial = sheet.rows.map(row => entryValue(row, sheet))
   const [values, setValues] = useState(initial)
   const [reason, setReason] = useState('')
@@ -143,11 +144,13 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
             <td>{row.roll_no ?? '—'}</td>
             {marks ? sheet.criteria.map((item, component) => {
               const bad = grade.invalid.includes(component)
-              return <td key={item.label}><input className="mark-input" type="number" min="0" step="0.01"
+              const errorId = `${errorPrefix}-${row.enrollment}-${component}`
+              return <td key={item.label}><input className="mark-input" type="number" min="0" max={item.maximum} step="0.01"
                 aria-label={item.label + ' for ' + accessible} aria-invalid={bad || undefined}
+                aria-describedby={bad ? errorId : undefined}
                 value={value.marks[component]} disabled={!draft || busy || value.absent}
                 onChange={event => edit(index, { marks: value.marks.map((mark, i) => i === component ? event.target.value : mark) })} />
-                {bad && <small className="grade-warning">Enter 0 to {item.maximum} with up to 2 decimals.</small>}</td>
+                {bad && <small id={errorId} className="grade-warning">Enter 0 to {item.maximum} with up to 2 decimals.</small>}</td>
             }) : <td><select aria-label={'Rating for ' + accessible} value={value.rating} disabled={!draft || busy || value.absent}
               onChange={event => edit(index, { rating: event.target.value })}>
               <option value="">Select rating</option>
