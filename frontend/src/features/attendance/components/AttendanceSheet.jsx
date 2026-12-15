@@ -12,7 +12,8 @@ export default function AttendanceSheet() {
   const [grade, setGrade] = useState('')
   const [section, setSection] = useState('')
   const [date, setDate] = useState(schoolDate)
-  const [revision, reload] = useState(0)
+  const [optionsAttempt, retryOptions] = useState(0)
+  const [registerAttempt, retryRegister] = useState(0)
   const [optionError, setOptionError] = useState('')
   const [error, setError] = useState('')
   const [sheet, setSheet] = useState(null)
@@ -30,7 +31,7 @@ export default function AttendanceSheet() {
       if (!controller.signal.aborted) setOptionError(failure.message)
     })
     return () => controller.abort()
-  }, [revision])
+  }, [optionsAttempt])
 
   useEffect(() => {
     if (!section || !date) return
@@ -43,7 +44,7 @@ export default function AttendanceSheet() {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [section, date, revision])
+  }, [section, date, registerAttempt])
 
   const availableSections = options?.sections.filter(row => String(row.grade) === grade)
   const selectedSection = availableSections?.find(row => String(row.id) === section)
@@ -124,8 +125,8 @@ export default function AttendanceSheet() {
       }} /></label>
     </div>
     {futureSection && <div className="empty">The selected school year has yet to start.</div>}
-    {optionError && <Feedback message={optionError} action={() => reload(value => value + 1)} />}
-    {error && <Feedback message={error} action={!sheet ? () => { clearRegister(); reload(value => value + 1) } : undefined} />}
+    {optionError && <Feedback message={optionError} action={() => retryOptions(value => value + 1)} />}
+    {error && <Feedback message={error} action={!sheet ? () => { clearRegister(); retryRegister(value => value + 1) } : undefined} />}
     {(!options && !optionError || section && date && !sheet && !error) && <Loading />}
     {options?.sections.length === 0 && <div className="empty">No sections available.</div>}
     {sheet && rows.length === 0 && <div className="empty">No eligible enrollments on this date.</div>}
