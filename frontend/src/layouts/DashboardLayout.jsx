@@ -49,7 +49,7 @@ export default function DashboardLayout() {
           <div><strong>{user.full_name}</strong><small>{accountRoleLabels[user.account_role ?? user.role]}</small></div>
         </div>
       </header>
-      <main id="main-content" className="main-content">
+      <main id="main-content" className="main-content" tabIndex={-1}>
         {error && <Feedback message={error} />}
         <Outlet />
       </main>
