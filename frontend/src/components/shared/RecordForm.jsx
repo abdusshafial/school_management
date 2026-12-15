@@ -60,6 +60,7 @@ export default function RecordForm({ resource, record, close, saved }) {
 
   async function submit(event) {
     event.preventDefault()
+    if (pending) return
     setSaveError('')
     const invalid = resource.validate?.(values) ?? {}
     setFieldErrors(invalid)
@@ -97,9 +98,9 @@ export default function RecordForm({ resource, record, close, saved }) {
   return <Dialog title={(record ? 'Edit ' : 'Add ') + resource.singular} close={pending ? () => {} : close}>
     {loadError ? <Feedback message={loadError} action={() => retry(value => value + 1)} /> : options === null ? <Loading label="Loading form…" /> :
       <form className="record-form" onSubmit={submit}>
-        <div className="form-grid">
+        <fieldset className="form-grid" disabled={pending}>
           {fields.filter(field => record || !field.visibleIf || field.visibleIf(values)).map(field => <FormField key={field.key} field={field} value={values[field.key]} options={options[field.key]} change={setValue} error={fieldErrors[field.key]} />)}
-        </div>
+        </fieldset>
         {saveError && <Feedback message={saveError} />}
         <div className="dialog-actions">
           <button type="button" className="button secondary" disabled={pending} onClick={close}>Cancel</button>
