@@ -32,7 +32,8 @@ export const feeRecords = {
     path: 'fees/payments/', title: 'Payments', singular: 'payment', write: finance, edit: false,
     detailsTitle: 'Payment receipt', detailsLabel: 'Receipt', details: payment => <PaymentReceipt payment={payment} />,
     columns: [
-      column('reference', 'Payment reference'), column('invoice_reference', 'Invoice'), money('amount', 'Amount'),
+      column('reference', 'Payment reference'), column('invoice_reference', 'Invoice'),
+      column('student_name', 'Student'), money('amount', 'Amount'),
       column('received_on', 'Received', row => dateLabel(row.received_on)),
       column('method', 'Method', row => methodOptions.find(item => item.value === row.method)?.label),
     ],
