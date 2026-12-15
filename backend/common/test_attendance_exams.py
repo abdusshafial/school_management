@@ -228,7 +228,9 @@ class RegisterAndReportTests(TestCase):
         cards = "/api/v1/exams/report-cards/"
         for term in ("term FINAL", "Student One", "report-01"):
             with self.subTest(term=term):
-                self.assertEqual(self.client.get(cards, {"search": term}).json()["count"], 1)
+                page = self.client.get(cards, {"search": term}).json()
+                self.assertEqual(page["count"], 1)
+                self.assertEqual(page["results"][0]["student_number"], "REPORT-01")
         self.assertEqual(self.client.get(cards, {"search": "report-02"}).json()["count"], 0)
 
     def test_publication_filters_respect_guardian_visibility(self):
