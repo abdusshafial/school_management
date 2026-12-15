@@ -33,8 +33,16 @@ export default function AttendanceSheet() {
     return () => controller.abort()
   }, [optionsAttempt])
 
+  const availableSections = options?.sections.filter(row => String(row.grade) === grade)
+  const selectedSection = availableSections?.find(row => String(row.id) === section)
+  const today = schoolDate()
+  const latestDate = selectedSection?.year_ends_on < today ? selectedSection.year_ends_on : today
+  const futureSection = selectedSection?.year_starts_on > today
+  const invalidDate = Boolean(selectedSection && date && (date < selectedSection.year_starts_on || date > latestDate))
+  const canLoadRegister = Boolean(selectedSection && date && !futureSection && !invalidDate)
+
   useEffect(() => {
-    if (!section || !date) return
+    if (!canLoadRegister) return
     const controller = new AbortController()
     getAttendanceRegister(section, date, controller.signal).then(data => {
       if (controller.signal.aborted) return
@@ -44,13 +52,8 @@ export default function AttendanceSheet() {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [section, date, registerAttempt])
+  }, [section, date, registerAttempt, canLoadRegister])
 
-  const availableSections = options?.sections.filter(row => String(row.grade) === grade)
-  const selectedSection = availableSections?.find(row => String(row.id) === section)
-  const today = schoolDate()
-  const latestDate = selectedSection?.year_ends_on < today ? selectedSection.year_ends_on : today
-  const futureSection = selectedSection?.year_starts_on > today
   const rows = sheet?.rows ?? []
   const summary = Object.fromEntries(registerStatuses.map(({ value }) => [value, 0]))
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
@@ -118,16 +121,20 @@ export default function AttendanceSheet() {
         {availableSections?.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
       </select></label>
       <label>Date<input type="date" value={date} required min={selectedSection?.year_starts_on}
-        max={latestDate} disabled={pending || futureSection} onChange={event => {
+        max={latestDate} disabled={pending || futureSection} aria-invalid={invalidDate || undefined}
+        aria-describedby={invalidDate ? "register-date-error" : undefined} onChange={event => {
         if (!canChangeRegister()) return
         clearRegister()
         setDate(event.target.value)
       }} /></label>
     </div>
     {futureSection && <div className="empty">The selected school year has yet to start.</div>}
+    {invalidDate && <p id="register-date-error" className="field-error" role="alert">
+      Choose a date within the selected school year on or before today.
+    </p>}
     {optionError && <Feedback message={optionError} action={() => retryOptions(value => value + 1)} />}
     {error && <Feedback message={error} action={!sheet ? () => { clearRegister(); retryRegister(value => value + 1) } : undefined} />}
-    {(!options && !optionError || section && date && !sheet && !error) && <Loading />}
+    {(!options && !optionError || canLoadRegister && !sheet && !error) && <Loading />}
     {options?.sections.length === 0 && <div className="empty">No sections available.</div>}
     {sheet && rows.length === 0 && <div className="empty">No eligible enrollments on this date.</div>}
     {rows.length > 0 && <>
