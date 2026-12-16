@@ -28,14 +28,16 @@ function Records({ resource }) {
   const [deleteError, setDeleteError] = useState('')
   const [deleting, setDeleting] = useState(false)
   const Filters = resource.filters
+  const filterError = resource.validateFilters?.(filters)
   const canWrite = resource.write?.includes(user.role)
 
   const showActions = (canWrite && (resource.edit !== false || resource.removable)) || resource.details
 
   useEffect(() => {
-    const controller = new AbortController()
     setResult(null)
     setError('')
+    if (filterError) return
+    const controller = new AbortController()
     const params = { page, page_size: pageSize, search: query, ...filters }
     const request = resource.list ? resource.list(params, controller.signal) : listRecords(resource.path, params, controller.signal)
     request.then(data => {
@@ -44,7 +46,7 @@ function Records({ resource }) {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [page, query, filters, resource, revision])
+  }, [page, query, filters, filterError, resource, revision])
 
   function submitSearch(event) {
     event.preventDefault()
@@ -78,8 +80,8 @@ function Records({ resource }) {
         {canWrite && <button className="button primary" onClick={() => edit({})}><Plus size={18} />Add {resource.singular}</button>}
       </div>
     </div>
-    {Filters && <Filters value={filters} change={value => { setFilters(value); setPage(1) }} />}
-    {error ? <Feedback message={error} action={() => reload(value => value + 1)} /> : !result ? <Loading /> :
+    {Filters && <Filters value={filters} invalid={Boolean(filterError)} change={value => { setFilters(value); setPage(1) }} />}
+    {filterError ? <Feedback message={filterError} /> : error ? <Feedback message={error} action={() => reload(value => value + 1)} /> : !result ? <Loading /> :
       result.results.length === 0 ? <div className="empty"><FileText size={24} />{query || Object.values(filters).some(Boolean) ? 'No records match your filters.' : 'No records yet.'}</div> :
         <>
           <div className="table-scroll"><table>

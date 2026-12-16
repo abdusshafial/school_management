@@ -7,7 +7,7 @@ import { attendanceOptions } from '../../features/attendance/statuses'
 import { column } from '../fields'
 
 const tones = { present: 'positive', absent: 'negative', late: 'warning' }
-function AttendanceHistoryFilters({ value, change }) {
+function AttendanceHistoryFilters({ value, change, invalid }) {
   return <div className="filters report-filters">
     <label>Status<select value={value.status ?? ''} onChange={event => change({ ...value, status: event.target.value })}>
       <option value="">All statuses</option>
@@ -15,13 +15,15 @@ function AttendanceHistoryFilters({ value, change }) {
     </select></label>
     <label>From<input type="date" value={value.date_from ?? ''} max={value.date_to || undefined}
       onChange={event => change({ ...value, date_from: event.target.value })} /></label>
-    <label>Through<input type="date" value={value.date_to ?? ''} min={value.date_from || undefined}
+    <label>Through<input type="date" value={value.date_to ?? ''} min={value.date_from || undefined} aria-invalid={invalid || undefined}
       onChange={event => change({ ...value, date_to: event.target.value })} /></label>
   </div>
 }
 
 export const attendanceRecords = {
   filters: AttendanceHistoryFilters,
+  validateFilters: ({ date_from, date_to }) => date_from && date_to && date_from > date_to
+    ? 'Choose a through date on or after the start date.' : '',
   path: 'attendance/records/', title: 'Attendance history',
   search: true, searchLabel: 'Search attendance by student', searchPlaceholder: 'Student name or ID',
   columns: [
