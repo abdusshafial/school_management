@@ -1,5 +1,5 @@
 import ModuleLayout from '../../components/shared/ModuleLayout'
-import { currency, dateLabel } from '../../components/shared/format'
+import { currency, dateLabel, schoolDate } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
 import { finance } from '../../routes/navigation'
 import { column, enrollmentName, field, option, reference } from '../fields'
@@ -40,7 +40,8 @@ export const feeRecords = {
     fields: [
       reference('invoice', 'Invoice', 'fees/invoices/'),
       field('reference', 'Payment reference', { maxLength: 50 }), field('amount', 'Amount (BDT)', amount),
-      field('received_on', 'Received', { type: 'date' }), field('method', 'Payment method', { type: 'select', options: methodOptions }),
+      field('received_on', 'Received', { type: 'date', max: schoolDate }),
+      field('method', 'Payment method', { type: 'select', options: methodOptions }),
     ],
   },
 }
