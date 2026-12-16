@@ -64,7 +64,7 @@ export default function GenerateReportForm() {
       }}>
         <option value="">Select a student</option>
         {enrollments.rows?.map(row => <option key={row.id} value={row.id}>
-          {row.student_name}{row.roll_no != null && ' · Roll ' + row.roll_no}
+          {row.student_name}{row.student_number && ' · ID ' + row.student_number}{row.roll_no != null && ' · Roll ' + row.roll_no}
         </option>)}
       </select></label>
     </div>

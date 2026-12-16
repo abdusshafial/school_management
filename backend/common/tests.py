@@ -54,6 +54,7 @@ class SchoolWorkflowTests(TestCase):
         self.client.force_authenticate(self.teacher)
         roster = self.client.get(f"/api/v1/enrollments/?section={self.section}&active=true")
         self.assertEqual(roster.json()["count"], 1)
+        self.assertEqual(roster.json()["results"][0]["student_number"], "S001")
         body = {"section": self.other_section, "date": self.today, "entries": [
             {"enrollment": self.enrollment, "status": "absent"}
         ]}

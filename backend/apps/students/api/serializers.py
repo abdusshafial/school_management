@@ -50,13 +50,14 @@ class StudentSerializer(serializers.ModelSerializer):
 
 class EnrollmentSerializer(serializers.ModelSerializer):
     student_name = serializers.StringRelatedField(source="student", read_only=True)
+    student_number = serializers.CharField(source="student.student_number", read_only=True)
     section_label = serializers.StringRelatedField(source="section", read_only=True)
 
     class Meta:
         model = Enrollment
         fields = (
             "id", "student", "section", "joined_on", "is_active", "student_name", "section_label",
-            "year", "admission", "roll_no",
+            "year", "admission", "roll_no", "student_number",
         )
         read_only_fields = ("year",)
 
