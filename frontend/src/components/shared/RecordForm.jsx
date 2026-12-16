@@ -86,11 +86,15 @@ export default function RecordForm({ resource, record, close, saved }) {
       await apiRequest(path, { method: record ? 'PATCH' : 'POST', body })
       saved()
     } catch (error) {
-      const errors = (resource.validate || resource.multipart) && error.status === 400 ? Object.fromEntries(
-        fields.flatMap(({ key }) => typeof error.data?.[key]?.[0] === 'string' ? [[key, error.data[key][0]]] : [])
-      ) : {}
+      const errors = error.status === 400 ? Object.fromEntries(visible.flatMap(({ key }) => {
+        const messages = error.data?.[key]
+        return Array.isArray(messages) && messages.length && messages.every(message => typeof message === 'string')
+          ? [[key, messages.join(' ')]] : []
+      })) : {}
       setFieldErrors(errors)
-      if (!Object.keys(errors).length || error.data?.non_field_errors) setSaveError(error.message)
+      if (!Object.keys(errors).length || Object.keys(error.data ?? {}).some(key => !Object.hasOwn(errors, key))) {
+        setSaveError(error.message)
+      }
       setPending(false)
     }
   }
