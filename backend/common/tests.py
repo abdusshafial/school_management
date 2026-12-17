@@ -225,9 +225,20 @@ class SchoolWorkflowTests(TestCase):
                    "received_on": self.today, "method": "cash", "idempotency_key": str(uuid4())}
         payment_id = self.create("fees/payments", payment)
         self.assertEqual(self.create("fees/payments", payment), payment_id)
-        refund = self.client.post(f"/api/v1/fees/payments/{payment_id}/refund/", {
-            "reference": "REFUND-01", "amount": "20", "received_on": self.today,
-        }, format="json")
+        refund_url = f"/api/v1/fees/payments/{payment_id}/refund/"
+        refund_data = {"reference": "REFUND-01", "amount": "20", "received_on": self.today}
+        refund = self.client.post(refund_url, refund_data, format="json")
         self.assertEqual(refund.status_code, 200, refund.content)
+        retry = self.client.post(refund_url, refund_data, format="json")
+        self.assertEqual(retry.status_code, 200, retry.content)
+        self.assertEqual(retry.json()["id"], refund.json()["id"])
+
+        for url, data in (("/api/v1/fees/payments/", payment), (refund_url, refund_data)):
+            with self.subTest(url=url):
+                changed_date = {**data, "received_on": self.today - timedelta(days=1)}
+                conflict = self.client.post(url, changed_date, format="json")
+                self.assertEqual(conflict.status_code, 400, conflict.content)
+                self.assertIn("reference", conflict.json())
+
         invoice_data = self.client.get(f"/api/v1/fees/invoices/{invoice}/").json()
         self.assertEqual((invoice_data["paid"], invoice_data["balance"]), ("40.00", "60.00"))

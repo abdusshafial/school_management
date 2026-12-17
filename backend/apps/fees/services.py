@@ -36,8 +36,9 @@ def _record_settled_transaction(
     if matches:
         existing = matches[0]
         if len(matches) != 1 or (
-            existing.invoice_id, existing.kind, existing.amount, existing.method, existing.reverses_id
-        ) != (invoice.pk, kind, amount, method, getattr(reverses, "pk", None)):
+            existing.invoice_id, existing.kind, existing.amount, existing.received_on,
+            existing.method, existing.reverses_id,
+        ) != (invoice.pk, kind, amount, received_on, method, getattr(reverses, "pk", None)):
             raise ValidationError({"reference": "A different transaction already uses this identifier."})
         return existing
     if invoice.voided_at or amount <= 0:
