@@ -8,6 +8,7 @@ import { column, field, option } from '../fields'
 const audiences = { all: 'Everyone', ...roleLabels }
 const resource = {
   path: 'communication/notices/', title: 'School notices', singular: 'notice', write: office, details: true,
+  search: true, searchPlaceholder: 'Search notice title or text',
   columns: [
     column('title', 'Title'), column('audience', 'Audience', row => audiences[row.audience]),
     column('created_at', 'Created', row => dateLabel(row.created_at)),

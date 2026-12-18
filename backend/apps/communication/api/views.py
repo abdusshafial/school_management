@@ -2,6 +2,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from common.permissions import SCHOOL_OFFICE, Role
+from common.query import SearchQuery, list_filters
 from common.viewsets import SchoolRecordsViewSet
 
 from ..models import Notice
@@ -17,6 +18,9 @@ class NoticeViewSet(SchoolRecordsViewSet):
         user = self.request.user
         role = user.school_role
         queryset = Notice.objects.prefetch_related("audiences", "sections")
+        term = list_filters(self, SearchQuery).get("search")
+        if term:
+            queryset = queryset.filter(Q(title__icontains=term) | Q(body__icontains=term))
         if role in self.write_roles and self.request.query_params.get("published") != "true":
             return queryset
         queryset = queryset.filter(published=True, published_at__lte=timezone.now()).filter(

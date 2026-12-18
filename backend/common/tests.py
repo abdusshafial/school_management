@@ -129,6 +129,9 @@ class SchoolWorkflowTests(TestCase):
         self.client.force_authenticate(self.guardian)
         notices = self.client.get("/api/v1/communication/notices/").json()["results"]
         self.assertEqual([notice["title"] for notice in notices], ["School calendar"])
+        self.assertEqual(self.client.get("/api/v1/communication/notices/?search=updated").json()["count"], 1)
+        self.assertEqual(self.client.get("/api/v1/communication/notices/?search=meeting").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/communication/notices/?search=draft").json()["count"], 0)
 
 
     def test_guardian_metadata_and_targeted_notice(self):
