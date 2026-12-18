@@ -51,7 +51,9 @@ export default function GradeSheetSetup({ sheet, busy, save, cancel }) {
       </tr>)}</tbody>
     </table></div>
     {duplicate && <p className="grade-warning" role="status">Use a different label for each item.</p>}
-    {marks && <p role="status">Allocated {(maximum / 100).toFixed(2)} of {sheet.max_marks} marks.</p>}
+    {marks && <p role="status">Allocated {(maximum / 100).toFixed(2)} of {sheet.max_marks} marks.
+      {wrongTotal && <span className="grade-warning">Adjust components to match the paper maximum.</span>}
+    </p>}
     <div className="report-toolbar">
       <button type="button" className="button secondary" disabled={busy || criteria.length === 20}
         onClick={() => setCriteria(items => [...items, emptyItem(mode)])}>{marks ? 'Add component' : 'Add rating'}</button>
