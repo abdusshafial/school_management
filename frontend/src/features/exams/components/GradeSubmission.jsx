@@ -170,6 +170,10 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
       <span role="status">{incomplete} incomplete · {changed.length} unsaved
         {!sheet.bands.length && ' · A complete grading scale is required'}</span>
       <div className="record-actions">
+        {changed.length > 0 && <button className="button secondary" disabled={busy} onClick={() => {
+          setValues(initial)
+          setConfirmSubmit(false)
+        }}>Discard edits</button>}
         <button className="button secondary" disabled={busy || invalid || !changed.length} onClick={saveDraft}>Save as Draft</button>
         {confirmSubmit ? <>
           <button className="button secondary" disabled={busy} onClick={() => setConfirmSubmit(false)}>Cancel</button>
