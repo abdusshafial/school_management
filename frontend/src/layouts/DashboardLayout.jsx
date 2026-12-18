@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LogOut, Menu, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Brand from '../components/shared/Brand'
@@ -9,6 +9,18 @@ import { accountRoleLabels, navigation } from '../routes/navigation'
 export default function DashboardLayout() {
   const { user, signOut } = useAuth()
   const [menu, setMenu] = useState(false)
+  const menuButton = useRef(null)
+  useEffect(() => {
+    if (!menu) return
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setMenu(false)
+        menuButton.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menu])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const location = useLocation()
@@ -41,7 +53,7 @@ export default function DashboardLayout() {
     <div className="main-shell">
       <header className="topbar">
         <div className="topbar-start">
-          <button className="icon-button mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={22} /> : <Menu size={22} />}</button>
+          <button ref={menuButton} className="icon-button mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={22} /> : <Menu size={22} />}</button>
           <span>{name}</span>
         </div>
         <div className="topbar-profile">
