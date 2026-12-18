@@ -19,6 +19,10 @@ export default function LoginPage() {
     event.preventDefault()
     if (pending) return
     const { username, password } = Object.fromEntries(new FormData(event.currentTarget))
+    if (!username.trim()) {
+      setError('Enter your username.')
+      return
+    }
     setPending(true)
     setError('')
     try {
