@@ -5,7 +5,8 @@ import { schoolDateTimeValue } from './format'
 import { apiRequest, listAllRecords } from '../../services/api/client'
 
 function initialValue(field, record) {
-  const value = record?.[field.key] ?? field.default
+  const fallback = typeof field.default === 'function' ? field.default() : field.default
+  const value = record?.[field.key] ?? fallback
   if (field.type === 'multi') return (value ?? []).map(String)
   if (field.type === 'boolean') return value ?? false
   if (field.type === 'file') return null

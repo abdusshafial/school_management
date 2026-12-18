@@ -44,7 +44,7 @@ export const feeRecords = {
         labelFor: row => row.reference + ' / ' + row.student_name + ' / Due ' + currency(row.balance),
       }),
       field('reference', 'Payment reference', { maxLength: 50 }), field('amount', 'Amount (BDT)', amount),
-      field('received_on', 'Received', { type: 'date', max: schoolDate }),
+      field('received_on', 'Received', { type: 'date', max: schoolDate, default: schoolDate }),
       field('method', 'Payment method', { type: 'select', options: methodOptions }),
     ],
   },
