@@ -59,6 +59,17 @@ export default function AttendanceSheet() {
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
   const changes = rows.filter(row => values[row.enrollment] && values[row.enrollment] !== row.status)
 
+  const hasChanges = changes.length > 0
+  useEffect(() => {
+    if (!hasChanges) return
+    function warnBeforeUnload(event) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload)
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+  }, [hasChanges])
+
   function canChangeRegister() {
     return !changes.length || window.confirm('Discard unsaved attendance edits?')
   }
