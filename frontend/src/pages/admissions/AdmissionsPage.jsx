@@ -131,7 +131,7 @@ export const admissionRecords = {
       reference('intake', 'School year / class', intakes, { query: { accepting: true }, emptyOptions: 'Open an intake in Admission setup' }),
       field('full_name', 'Student name', { maxLength: 150, trim: true }),
       field('date_of_birth', 'Date of birth', { type: 'date', max: schoolDate }),
-      field('photo', 'Student photo', { type: 'file', accept: 'image/jpeg,image/png', hint: 'JPEG or PNG, up to 2 MB.' }),
+      field('photo', 'Student photo', { type: 'file', accept: 'image/jpeg,image/png', maxBytes: 2 * 1024 * 1024, hint: 'JPEG or PNG, up to 2 MB.' }),
       field('identity_number', 'Birth registration or ID number', { maxLength: 40, trim: true }),
       field('guardian_name', 'Guardian name', { maxLength: 150, trim: true }),
       field('guardian_phone', 'Guardian phone', { type: 'tel', maxLength: 30, trim: true }),

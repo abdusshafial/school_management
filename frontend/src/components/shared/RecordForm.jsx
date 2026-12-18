@@ -68,6 +68,9 @@ export default function RecordForm({ resource, record, close, saved }) {
       if (field.required !== false && ['text', 'textarea', 'tel'].includes(field.type ?? 'text') && !values[field.key].trim()) {
         invalid[field.key] = 'Enter ' + field.label.toLowerCase() + '.'
       }
+      if (field.maxBytes && values[field.key]?.size > field.maxBytes) {
+        invalid[field.key] = 'Choose a file within the stated size limit.'
+      }
     }
     Object.assign(invalid, resource.validate?.(values))
     setFieldErrors(invalid)
