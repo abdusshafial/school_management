@@ -114,7 +114,7 @@ function Records({ resource }) {
     {editor && <RecordForm resource={resource} record={editor.record} close={() => edit(null)} saved={() => { edit(null); reload(value => value + 1) }} />}
     {removing && <Dialog title={'Delete ' + resource.singular} close={() => { if (!deleting) setRemoving(null) }}>
       <div className="record-form">
-        <p>Delete <strong>{removing.full_name ?? removing.label ?? removing.name}</strong>? This action is permanent.</p>
+        <p>Delete <strong>{removing.full_name ?? removing.label ?? removing.name ?? removing.title ?? removing.reference ?? '#' + removing.id}</strong>? This action is permanent.</p>
         {deleteError && <Feedback message={deleteError} />}
         <div className="dialog-actions">
           <button className="button secondary" disabled={deleting} onClick={() => setRemoving(null)}>Cancel</button>
