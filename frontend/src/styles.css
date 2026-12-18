@@ -172,9 +172,9 @@ tbody tr:hover { background: #f8fbf9; }
 .admission-details dd { margin: .25rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .notice-content { padding: 1.15rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
 .receipt { padding: 1.15rem; }
-.receipt dl { display: grid; grid-template-columns: max-content 1fr; gap: .65rem 1.15rem; margin: 0 0 1.15rem; }
+.receipt dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .65rem 1.15rem; margin: 0 0 1.15rem; }
 .receipt dt { color: var(--muted); }
-.receipt dd { margin: 0; font-weight: 620; }
+.receipt dd { margin: 0; font-weight: 620; overflow-wrap: anywhere; }
 
 @media (max-width: 850px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
