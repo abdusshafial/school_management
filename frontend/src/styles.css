@@ -52,8 +52,9 @@ button:disabled { cursor: default; opacity: .56; }
 .standalone { min-height: 100dvh; display: grid; align-content: center; max-width: 600px; margin: auto; padding: 1.5rem; }
 .empty { min-height: 8.5rem; padding: 1.7rem; display: grid; place-items: center; align-content: center; gap: .7rem; color: var(--muted); text-align: center; }
 .empty svg { color: #487868; }
-.feedback { display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: #812b2c; background: #fff1f0; border: 1px solid #edcccc; border-radius: 10px; padding: .75rem 1rem; font-size: .9rem; }
+.feedback { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; color: #812b2c; background: #fff1f0; border: 1px solid #edcccc; border-radius: 10px; padding: .75rem 1rem; font-size: .9rem; }
 
+.feedback span { min-width: 0; overflow-wrap: anywhere; }
 .brand { display: flex; align-items: center; gap: .7rem; color: #fff; font-size: 1.21rem; font-weight: 720; letter-spacing: -.03em; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 2.45rem; height: 2.45rem; border-radius: 11px; color: #c8f1d8; background: #2a5146; flex: none; }
 .auth-layout { min-height: 100dvh; display: grid; grid-template-columns: minmax(320px, .9fr) 1.1fr; background: #fff; }
