@@ -44,7 +44,11 @@ export const studentRecords = {
   enrollments: {
     path: 'enrollments/', title: 'Enrollment records', singular: 'enrollment', write: office,
     search: true, searchPlaceholder: 'Student name or ID',
-    columns: [column('student_name', 'Student'), column('section_label', 'Section'), column('joined_on', 'Joined', row => dateLabel(row.joined_on)), status],
+    columns: [
+      column('student_name', 'Student', row => <>{row.student_name}<small className="row-caption">{row.student_number}</small></>),
+      column('section_label', 'Section'), column('roll_no', 'Roll'),
+      column('joined_on', 'Joined', row => dateLabel(row.joined_on)), status,
+    ],
     fields: [
       reference('student', 'Student', 'students/', { fixed: true }),
       reference('section', 'Section', 'academic/sections/', { fixed: true }),
