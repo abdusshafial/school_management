@@ -74,7 +74,7 @@ function Records({ resource }) {
       <div><h2>{resource.title}</h2>{result && <p>{result.count.toLocaleString()} {result.count === 1 ? 'record' : 'records'}</p>}</div>
       <div className="record-actions">
         {resource.search && <form className="search" role="search" onSubmit={submitSearch}>
-          <input type="search" aria-label={resource.searchLabel ?? "Search " + resource.title.toLowerCase()} placeholder={resource.searchPlaceholder ?? "Search records"} value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
+          <input type="search" maxLength={160} aria-label={resource.searchLabel ?? "Search " + resource.title.toLowerCase()} placeholder={resource.searchPlaceholder ?? "Search records"} value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
           <button className="icon-button" aria-label="Search"><Search size={18} /></button>
         </form>}
         {canWrite && <button className="button primary" onClick={() => edit({})}><Plus size={18} />Add {resource.singular}</button>}
