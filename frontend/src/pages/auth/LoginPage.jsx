@@ -17,6 +17,7 @@ export default function LoginPage() {
 
   async function submit(event) {
     event.preventDefault()
+    if (pending) return
     const { username, password } = Object.fromEntries(new FormData(event.currentTarget))
     setPending(true)
     setError('')
@@ -33,9 +34,9 @@ export default function LoginPage() {
     <h1>Sign in</h1>
     <p>Use the account provided by your school.</p>
     <form onSubmit={submit}>
-      <label>Username<input name="username" autoComplete="username" required /></label>
+      <label>Username<input name="username" autoComplete="username" required disabled={pending} /></label>
       <label>Password<span className="password-field">
-        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required />
+        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending} />
         <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       </span></label>
       {error && <Feedback message={error} />}
