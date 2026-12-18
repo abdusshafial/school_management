@@ -22,13 +22,18 @@ export default function StudentFilters({ value, change }) {
   if (!options) return <div className="filters"><Loading label="Loading filters…" /></div>
   const sections = options.sections.filter(section => !value.class_id || String(section.class_id) === value.class_id)
   return <div className="filters form-grid">
-    <label>Class<select value={value.class_id ?? ''} onChange={event => change({ class_id: event.target.value, section_id: '' })}>
+    <label>Class<select value={value.class_id ?? ''} onChange={event => change({ ...value, class_id: event.target.value, section_id: '' })}>
       <option value="">All classes</option>
       {options.classes.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
     </select></label>
     <label>Section<select value={value.section_id ?? ''} onChange={event => change({ ...value, section_id: event.target.value })}>
       <option value="">All sections</option>
       {sections.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
+    </select></label>
+    <label>Status<select value={value.active ?? ''} onChange={event => change({ ...value, active: event.target.value })}>
+      <option value="">All statuses</option>
+      <option value="true">Active</option>
+      <option value="false">Inactive</option>
     </select></label>
   </div>
 }
