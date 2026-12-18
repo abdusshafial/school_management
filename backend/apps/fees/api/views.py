@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from apps.students.access import scope_enrollments
 from common.permissions import Role, SchoolRolePermission
+from common.query import SearchQuery, list_filters
 from common.viewsets import SchoolRecordsViewSet, WriteConflictMixin
 
 from ..models import FeeStructure, Invoice, Payment
@@ -34,6 +35,12 @@ class InvoiceViewSet(SchoolRecordsViewSet):
             .annotate(paid=F("gross_paid") - F("refunded"), balance=F("total") - F("gross_paid") + F("refunded"))
             .order_by("-due_on", "id")
         )
+        term = list_filters(self, SearchQuery).get("search")
+        if term:
+            invoices = invoices.filter(
+                Q(reference__icontains=term) | Q(enrollment__student__full_name__icontains=term)
+                | Q(enrollment__student__student_number__icontains=term)
+            )
         return scope_enrollments(invoices, self.request.user, prefix="enrollment__")
 
     def perform_create(self, serializer):

@@ -16,6 +16,7 @@ const amount = { type: 'number', step: '0.01', min: '0.01' }
 export const feeRecords = {
   invoices: {
     path: 'fees/invoices/', title: 'Invoices', singular: 'invoice', write: finance,
+    search: true, searchPlaceholder: 'Invoice reference, student name or ID',
     columns: [
       column('reference', 'Invoice'), column('student_name', 'Student'), column('description', 'Description'),
       column('due_on', 'Due date', row => dateLabel(row.due_on)), money('total', 'Total'), money('paid', 'Paid'),
