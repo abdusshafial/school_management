@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from apps.academic.models import ClassLevel, Section
 from common.permissions import SCHOOL_OFFICE, Role
-from common.query import list_filters
+from common.query import SearchQuery, list_filters
 from common.viewsets import SchoolCrudViewSet, SchoolRecordsViewSet
 
 from ..access import scope_enrollments, scope_students
@@ -79,6 +79,9 @@ class EnrollmentViewSet(SchoolRecordsViewSet):
 
     def get_queryset(self):
         queryset = Enrollment.objects.select_related("student", "section__grade", "section__year")
+        term = list_filters(self, SearchQuery).get("search")
+        if term:
+            queryset = queryset.filter(Q(student__full_name__icontains=term) | Q(student__student_number__icontains=term))
         section = self.request.query_params.get("section", "")
         student = self.request.query_params.get("student", "")
         if section.isdecimal():
