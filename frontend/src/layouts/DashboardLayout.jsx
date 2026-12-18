@@ -40,7 +40,7 @@ export default function DashboardLayout() {
 
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <aside className={'sidebar' + (menu ? ' sidebar-open' : '')}>
+    <aside id="sidebar-navigation" className={'sidebar' + (menu ? ' sidebar-open' : '')}>
       <Link to="/" onClick={() => setMenu(false)}><Brand /></Link>
       <nav aria-label="Main navigation">
         {navigation.filter(item => !item.roles || item.roles.includes(user.role)).map(({ to, label, icon: Icon }) =>
@@ -53,7 +53,7 @@ export default function DashboardLayout() {
     <div className="main-shell">
       <header className="topbar">
         <div className="topbar-start">
-          <button ref={menuButton} className="icon-button mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={22} /> : <Menu size={22} />}</button>
+          <button ref={menuButton} className="icon-button mobile-menu" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="sidebar-navigation" onClick={() => setMenu(!menu)}>{menu ? <X size={22} /> : <Menu size={22} />}</button>
           <span>{name}</span>
         </div>
         <div className="topbar-profile">
