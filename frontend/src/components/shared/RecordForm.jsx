@@ -62,11 +62,17 @@ export default function RecordForm({ resource, record, close, saved }) {
     event.preventDefault()
     if (pending) return
     setSaveError('')
-    const invalid = resource.validate?.(values) ?? {}
+    const visible = fields.filter(field => record || !field.visibleIf || field.visibleIf(values))
+    const invalid = {}
+    for (const field of visible) {
+      if (field.required !== false && ['text', 'textarea', 'tel'].includes(field.type ?? 'text') && !values[field.key].trim()) {
+        invalid[field.key] = 'Enter ' + field.label.toLowerCase() + '.'
+      }
+    }
+    Object.assign(invalid, resource.validate?.(values))
     setFieldErrors(invalid)
     if (Object.keys(invalid).length) return
     const path = record ? resource.path + record.id + '/' : resource.path
-    const visible = fields.filter(field => record || !field.visibleIf || field.visibleIf(values))
     const changed = visible.filter(field => !record || !resource.partialUpdate ||
       JSON.stringify(requestValue(field, values[field.key])) !== JSON.stringify(requestValue(field, initialValue(field, record))))
     if (changed.length === 0) {
