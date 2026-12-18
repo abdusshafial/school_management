@@ -31,6 +31,7 @@ export const feeRecords = {
   },
   payments: {
     path: 'fees/payments/', title: 'Payments', singular: 'payment', write: finance, edit: false,
+    search: true, searchPlaceholder: 'Payment, invoice or student',
     detailsTitle: 'Payment receipt', detailsLabel: 'Receipt', details: payment => <PaymentReceipt payment={payment} />,
     columns: [
       column('reference', 'Payment reference'), column('invoice_reference', 'Invoice'),

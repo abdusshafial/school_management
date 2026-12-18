@@ -67,6 +67,13 @@ class PaymentViewSet(WriteConflictMixin, mixins.CreateModelMixin, viewsets.ReadO
         records = Payment.objects.select_related("invoice__enrollment__student").filter(
             status=Payment.Status.SUCCEEDED, kind=Payment.Kind.PAYMENT
         )
+        term = list_filters(self, SearchQuery).get("search")
+        if term:
+            records = records.filter(
+                Q(reference__icontains=term) | Q(invoice__reference__icontains=term)
+                | Q(invoice__enrollment__student__full_name__icontains=term)
+                | Q(invoice__enrollment__student__student_number__icontains=term)
+            )
         return scope_enrollments(records, self.request.user, prefix="invoice__enrollment__")
 
 
