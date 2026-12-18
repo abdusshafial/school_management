@@ -170,7 +170,7 @@ export default function AttendanceSheet() {
         <thead><tr><th scope="col">Student</th><th scope="col">Status</th></tr></thead>
         <tbody>{rows.map(row => <tr key={row.enrollment}>
           <td><strong>{row.student_name}</strong><small className="row-caption">{row.student_number}{row.roll_no != null && ' · Roll ' + row.roll_no}</small></td>
-          <td><div className="status-toggles" role="group" aria-label={'Attendance for ' + row.student_name}>
+          <td><div className="status-toggles" role="group" aria-label={'Attendance for ' + row.student_name + ' (' + row.student_number + ')'}>
             {attendanceOptions.map(({ value, label }) => <button key={value} type="button" data-status={value}
               aria-pressed={values[row.enrollment] === value} disabled={pending}
               onClick={() => chooseStatus(row.enrollment, value)}>{label}</button>)}
