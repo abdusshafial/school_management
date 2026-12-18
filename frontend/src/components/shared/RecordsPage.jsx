@@ -30,6 +30,14 @@ function Records({ resource }) {
   const Filters = resource.filters
   const filterError = resource.validateFilters?.(filters)
   const canWrite = resource.write?.includes(user.role)
+  const filtered = Boolean(query || Object.values(filters).some(value => value !== '' && value != null))
+
+  function clearFilters() {
+    setSearch('')
+    setQuery('')
+    setFilters({})
+    setPage(1)
+  }
 
   const showActions = (canWrite && (resource.edit !== false || resource.removable)) || resource.details
 
@@ -77,12 +85,13 @@ function Records({ resource }) {
           <input type="search" maxLength={160} aria-label={resource.searchLabel ?? "Search " + resource.title.toLowerCase()} placeholder={resource.searchPlaceholder ?? "Search records"} value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
           <button className="icon-button" aria-label="Search"><Search size={18} /></button>
         </form>}
+        {filtered && <button type="button" className="button secondary" onClick={clearFilters}>Clear filters</button>}
         {canWrite && <button className="button primary" onClick={() => edit({})}><Plus size={18} />Add {resource.singular}</button>}
       </div>
     </div>
     {Filters && <Filters value={filters} invalid={Boolean(filterError)} change={value => { setFilters(value); setPage(1) }} />}
     {filterError ? <Feedback message={filterError} /> : error ? <Feedback message={error} action={() => reload(value => value + 1)} /> : !result ? <Loading /> :
-      result.results.length === 0 ? <div className="empty"><FileText size={24} />{query || Object.values(filters).some(Boolean) ? 'No records match your filters.' : 'No records yet.'}</div> :
+      result.results.length === 0 ? <div className="empty"><FileText size={24} />{filtered ? 'No records match your filters.' : 'No records yet.'}</div> :
         <>
           <div className="table-scroll"><table>
             <thead><tr>{resource.columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}{showActions && <th scope="col">Actions</th>}</tr></thead>
