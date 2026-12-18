@@ -31,6 +31,7 @@ export const studentRecords = {
     columns: [column('student_number', 'Student ID'), column('full_name', 'Name', row => <StudentLink student={row} />),
       column('placement_class', 'Class', row => row.placement?.class_name ?? '—'),
       column('placement_section', 'Section', row => row.placement?.section_name ?? '—'),
+      column('placement_roll', 'Roll', row => row.placement?.roll_no ?? '—'),
       column('placement_year', 'School year', row => row.placement?.year_name ?? '—'), status],
     fields: [
       field('student_number', 'Student ID', { maxLength: 30, trim: true }), field('full_name', 'Full name', { maxLength: 150, trim: true }),
