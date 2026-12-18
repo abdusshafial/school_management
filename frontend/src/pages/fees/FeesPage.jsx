@@ -40,7 +40,9 @@ export const feeRecords = {
       column('method', 'Method', row => methodOptions.find(item => item.value === row.method)?.label),
     ],
     fields: [
-      reference('invoice', 'Invoice', 'fees/invoices/'),
+      reference('invoice', 'Invoice', 'fees/invoices/', {
+        labelFor: row => row.reference + ' / ' + row.student_name + ' / Due ' + currency(row.balance),
+      }),
       field('reference', 'Payment reference', { maxLength: 50 }), field('amount', 'Amount (BDT)', amount),
       field('received_on', 'Received', { type: 'date', max: schoolDate }),
       field('method', 'Payment method', { type: 'select', options: methodOptions }),
