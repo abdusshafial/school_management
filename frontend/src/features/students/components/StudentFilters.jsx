@@ -20,8 +20,15 @@ export default function StudentFilters({ value, change }) {
 
   if (error) return <div className="filters"><Feedback message={error} action={() => retry(number => number + 1)} /></div>
   if (!options) return <div className="filters"><Loading label="Loading filters…" /></div>
-  const sections = options.sections.filter(section => !value.class_id || String(section.class_id) === value.class_id)
+  const sections = options.sections.filter(section =>
+    (!value.class_id || String(section.class_id) === value.class_id) &&
+    (!value.year_id || String(section.year_id) === value.year_id)
+  )
   return <div className="filters form-grid">
+    <label>School year<select value={value.year_id ?? ''} onChange={event => change({ ...value, year_id: event.target.value, section_id: '' })}>
+      <option value="">All school years</option>
+      {options.years.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+    </select></label>
     <label>Class<select value={value.class_id ?? ''} onChange={event => change({ ...value, class_id: event.target.value, section_id: '' })}>
       <option value="">All classes</option>
       {options.classes.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}

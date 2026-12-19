@@ -3,7 +3,7 @@ from django.db.models.functions import JSONObject
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.academic.models import ClassLevel, Section
+from apps.academic.models import ClassLevel, SchoolYear, Section
 from common.permissions import SCHOOL_OFFICE, Role
 from common.query import SearchQuery, list_filters
 from common.viewsets import SchoolCrudViewSet, SchoolRecordsViewSet
@@ -59,14 +59,17 @@ class StudentViewSet(SchoolCrudViewSet):
     def filter_options(self, request):
         sections = Section.objects.all()
         classes = ClassLevel.objects.all()
+        years = SchoolYear.objects.all()
         if request.user.school_role not in SCHOOL_OFFICE:
             enrollments = scope_enrollments(Enrollment.objects.filter(is_active=True), request.user)
             sections = sections.filter(pk__in=enrollments.values("section_id"))
             classes = classes.filter(pk__in=sections.values("grade_id"))
+            years = years.filter(pk__in=sections.values("year_id"))
         return Response({
             "classes": list(classes.values("id", "name")),
+            "years": list(years.values("id", "name")),
             "sections": [
-                {"id": section.pk, "class_id": section.grade_id, "label": str(section)}
+                {"id": section.pk, "class_id": section.grade_id, "year_id": section.year_id, "label": str(section)}
                 for section in sections.select_related("grade", "year")
             ],
         })
