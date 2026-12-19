@@ -116,7 +116,7 @@ export default function RecordForm({ resource, record, close, saved }) {
     }
   }
 
-  return <Dialog title={(record ? 'Edit ' : 'Add ') + resource.singular} close={requestClose}>
+  return <Dialog title={(record ? 'Edit ' : 'Add ') + resource.singular} close={requestClose} busy={pending}>
     {loadError ? <Feedback message={loadError} action={() => retry(value => value + 1)} /> : options === null ? <Loading label="Loading form…" /> :
       <form className="record-form" onSubmit={submit}>
         <fieldset className="form-grid" disabled={pending}>
