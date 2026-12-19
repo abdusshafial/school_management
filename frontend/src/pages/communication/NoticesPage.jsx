@@ -2,6 +2,7 @@ import PageHeader from '../../components/shared/PageHeader'
 import RecordsPage from '../../components/shared/RecordsPage'
 import { dateLabel } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
+import { useAuth } from '../../context/AuthProvider'
 import { office, roleLabels } from '../../routes/navigation'
 import { column, field, option } from '../fields'
 
@@ -22,6 +23,19 @@ const resource = {
   ],
 }
 
+function NoticeFilters({ value, change }) {
+  return <div className="filters form-grid">
+    <label>Publication<select value={value.published ?? ''} onChange={event => change({ published: event.target.value })}>
+      <option value="">All notices</option>
+      <option value="true">Currently published</option>
+    </select></label>
+  </div>
+}
+
+const staffResource = { ...resource, filters: NoticeFilters }
+
 export default function NoticesPage() {
-  return <><PageHeader title="Notices" description="Read announcements from the school." /><RecordsPage resource={resource} /></>
+  const { user } = useAuth()
+  return <><PageHeader title="Notices" description="Read announcements from the school." />
+    <RecordsPage resource={office.includes(user.role) ? staffResource : resource} /></>
 }
