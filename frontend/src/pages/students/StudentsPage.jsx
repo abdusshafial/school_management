@@ -5,7 +5,7 @@ import { dateLabel, schoolDate } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
 import { office } from '../../routes/navigation'
 import { listStudents } from '../../services/api/students.api'
-import { column, field, reference } from '../fields'
+import { column, field, reference, studentName } from '../fields'
 
 export default function StudentsPage() {
   return <ModuleLayout title="Students" description="Find student profiles and review enrollment history."
@@ -50,7 +50,7 @@ export const studentRecords = {
       column('joined_on', 'Joined', row => dateLabel(row.joined_on)), status,
     ],
     fields: [
-      reference('student', 'Student', 'students/', { fixed: true }),
+      reference('student', 'Student', 'students/', { fixed: true, labelFor: studentName }),
       reference('section', 'Section', 'academic/sections/', { fixed: true }),
       field('joined_on', 'Joined', { type: 'date', fixed: true }), active,
     ],
