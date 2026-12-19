@@ -28,7 +28,8 @@ export default function RecordForm({ resource, record, close, saved }) {
   const fields = useMemo(() => resource.fields.filter(field =>
     !record || (!field.fixed && (!field.visibleOnEdit || field.visibleOnEdit(record)))
   ), [resource, record])
-  const [values, setValues] = useState(() => Object.fromEntries(fields.map(field => [field.key, initialValue(field, record)])))
+  const [initialValues] = useState(() => Object.fromEntries(fields.map(field => [field.key, initialValue(field, record)])))
+  const [values, setValues] = useState(initialValues)
   const [options, setOptions] = useState(null)
   const [attempt, retry] = useState(0)
   const [loadError, setLoadError] = useState('')
@@ -59,6 +60,12 @@ export default function RecordForm({ resource, record, close, saved }) {
     setFieldErrors(previous => previous[key] ? { ...previous, [key]: undefined } : previous)
   }
 
+  function requestClose() {
+    if (pending) return
+    const dirty = JSON.stringify(values) !== JSON.stringify(initialValues)
+    if (!dirty || window.confirm('Discard unsaved record changes?')) close()
+  }
+
   async function submit(event) {
     event.preventDefault()
     if (pending) return
@@ -78,7 +85,7 @@ export default function RecordForm({ resource, record, close, saved }) {
     if (Object.keys(invalid).length) return
     const path = record ? resource.path + record.id + '/' : resource.path
     const changed = visible.filter(field => !record || !resource.partialUpdate ||
-      JSON.stringify(requestValue(field, values[field.key])) !== JSON.stringify(requestValue(field, initialValue(field, record))))
+      JSON.stringify(requestValue(field, values[field.key])) !== JSON.stringify(requestValue(field, initialValues[field.key])))
     if (changed.length === 0) {
       close()
       return
@@ -109,7 +116,7 @@ export default function RecordForm({ resource, record, close, saved }) {
     }
   }
 
-  return <Dialog title={(record ? 'Edit ' : 'Add ') + resource.singular} close={pending ? () => {} : close}>
+  return <Dialog title={(record ? 'Edit ' : 'Add ') + resource.singular} close={requestClose}>
     {loadError ? <Feedback message={loadError} action={() => retry(value => value + 1)} /> : options === null ? <Loading label="Loading form…" /> :
       <form className="record-form" onSubmit={submit}>
         <fieldset className="form-grid" disabled={pending}>
@@ -117,7 +124,7 @@ export default function RecordForm({ resource, record, close, saved }) {
         </fieldset>
         {saveError && <Feedback message={saveError} />}
         <div className="dialog-actions">
-          <button type="button" className="button secondary" disabled={pending} onClick={close}>Cancel</button>
+          <button type="button" className="button secondary" disabled={pending} onClick={requestClose}>Cancel</button>
           <button className="button primary" disabled={pending}>{pending ? 'Saving…' : 'Save record'}</button>
         </div>
       </form>}
