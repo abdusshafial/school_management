@@ -20,7 +20,11 @@ export const feeRecords = {
     columns: [
       column('reference', 'Invoice'), column('student_name', 'Student'), column('description', 'Description'),
       column('due_on', 'Due date', row => dateLabel(row.due_on)), money('total', 'Total'), money('paid', 'Paid'),
-      column('balance', 'Balance', row => <Status tone={Number(row.balance) > 0 ? 'warning' : 'positive'}>{currency(row.balance)}</Status>),
+      column('balance', 'Balance', row => {
+        const balance = currency(row.balance)
+        const tone = balance === '—' ? 'neutral' : Number(row.balance) > 0 ? 'warning' : 'positive'
+        return <Status tone={tone}>{balance}</Status>
+      }),
     ],
     fields: [
       field('reference', 'Invoice reference', { maxLength: 40, fixed: true }),

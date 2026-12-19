@@ -31,5 +31,7 @@ export function schoolDateTimeValue(value) {
 }
 
 export function currency(value) {
+  if ((typeof value !== 'number' && typeof value !== 'string') ||
+    String(value).trim() === '' || !Number.isFinite(Number(value))) return '—'
   return new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT' }).format(value)
 }
