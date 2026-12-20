@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const emptyItem = mode => mode === 'marks'
   ? { label: '', maximum: '' } : { label: '', point: '', passed: true }
 
-export default function GradeSheetSetup({ sheet, busy, save, cancel }) {
+export default function GradeSheetSetup({ sheet, busy, save, cancel, onDirty }) {
   const [mode, setMode] = useState(sheet.mode ?? 'marks')
   const [criteria, setCriteria] = useState(sheet.criteria ?? [emptyItem('marks')])
+  const dirty = mode !== (sheet.mode ?? 'marks') ||
+    JSON.stringify(criteria) !== JSON.stringify(sheet.criteria ?? [emptyItem('marks')])
+  useEffect(() => {
+    onDirty(dirty)
+    return () => onDirty(false)
+  }, [dirty, onDirty])
   const marks = mode === 'marks'
   const maximum = criteria.reduce((sum, item) => sum + Math.round(Number(item.maximum || 0) * 100), 0)
   const wrongTotal = marks && maximum !== Math.round(Number(sheet.max_marks) * 100)

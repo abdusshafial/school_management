@@ -13,7 +13,7 @@ function GradeStatus({ value }) {
   return <Status tone={tones[value]}>{labels[value]}</Status>
 }
 
-export default function GradeSubmission({ paper, onSaving, legacy, disabled }) {
+export default function GradeSubmission({ paper, onSaving, legacy, disabled, dirty, onDirty }) {
   const [sheet, setSheet] = useState(null)
   const [attempt, retry] = useState(0)
   const [setup, showSetup] = useState(false)
@@ -33,6 +33,7 @@ export default function GradeSubmission({ paper, onSaving, legacy, disabled }) {
   }, [paper, attempt])
 
   function reload() {
+    if (dirty && !window.confirm('Discard unsaved grade changes?')) return
     setError('')
     setMessage('')
     setSheet(null)
@@ -66,16 +67,20 @@ export default function GradeSubmission({ paper, onSaving, legacy, disabled }) {
       <span>{sheet.subject_name} · {sheet.section_label}</span>
       <div className="record-actions">
         {sheet.configured && <GradeStatus value={sheet.status} />}
-        {sheet.can_configure && !setup && <button className="button secondary" disabled={disabled} onClick={() => showSetup(true)}>
+        {sheet.can_configure && !setup && <button className="button secondary" disabled={disabled} onClick={() => {
+          if (!dirty || window.confirm('Discard unsaved grade changes?')) showSetup(true)
+        }}>
           Configure grading
         </button>}
       </div>
     </div>
     {message && <div className="filters" role="status">{message}</div>}
     {error && <Feedback message={error} action={conflict ? reload : undefined} actionLabel="Reload sheet" />}
-    {setup ? <GradeSheetSetup sheet={sheet} busy={busy} cancel={() => showSetup(false)}
+    {setup ? <GradeSheetSetup sheet={sheet} busy={busy} onDirty={onDirty} cancel={() => {
+      if (!dirty || window.confirm('Discard unsaved grading setup changes?')) showSetup(false)
+    }}
       save={payload => run(configureGradeSheet, payload, 'Grading setup saved.')} /> :
-      sheet.configured ? <GradeEntryTable key={sheet.revision} sheet={sheet} busy={busy}
+      sheet.configured ? <GradeEntryTable key={sheet.revision} sheet={sheet} busy={busy} onDirty={onDirty}
         save={entries => run(saveGradeDraft, { entries }, 'Draft saved.')}
         transition={(action, reason = '') => run(transitionGradeSheet, { action, reason }, {
           submit: 'Grade sheet submitted and locked.', approve: 'Grade sheet approved.',
@@ -93,7 +98,7 @@ function entryValue(row, sheet) {
   }
 }
 
-function GradeEntryTable({ sheet, busy, save, transition }) {
+function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
   const errorPrefix = useId()
   const initial = sheet.rows.map(row => entryValue(row, sheet))
   const [values, setValues] = useState(initial)
@@ -104,6 +109,11 @@ function GradeEntryTable({ sheet, busy, save, transition }) {
   const pending = sheet.change_requests.find(request => request.status === 'pending')
   const preview = values.map(value => currentGrade(value, sheet))
   const changed = values.flatMap((value, index) => JSON.stringify(value) !== JSON.stringify(initial[index]) ? [index] : [])
+  useEffect(() => {
+    onDirty(changed.length > 0)
+    return () => onDirty(false)
+  }, [changed.length, onDirty])
+
   const invalid = preview.some(row => row.invalid.length)
   const incomplete = preview.filter(row => row.missing.length).length
   const canSubmit = !busy && !invalid && !incomplete && !changed.length

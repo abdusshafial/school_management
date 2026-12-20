@@ -16,6 +16,7 @@ export default function MarksSheet() {
   const [papers, setPapers] = useState(null)
   const [selection, setSelection] = useState('')
   const [saving, setSaving] = useState(false)
+  const [dirty, setDirty] = useState(false)
   const [attempt, retry] = useState(0)
   const [error, setError] = useState('')
 
@@ -30,10 +31,24 @@ export default function MarksSheet() {
     return () => controller.abort()
   }, [attempt])
 
+  useEffect(() => {
+    if (!dirty) return
+    function warnBeforeUnload(event) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warnBeforeUnload)
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload)
+  }, [dirty])
+
   return <section className="panel">
     <div className="panel-heading"><div><h2>Grade submission</h2><p>Choose a paper to enter or review grades for its section.</p></div></div>
     <div className="filters form-grid">
-      <label>Exam paper<select value={selection} onChange={event => setSelection(event.target.value)} disabled={!papers || saving}>
+      <label>Exam paper<select value={selection} onChange={event => {
+        if (dirty && !window.confirm('Discard unsaved grade changes?')) return
+        setDirty(false)
+        setSelection(event.target.value)
+      }} disabled={!papers || saving}>
         <option value="">Select a paper</option>
         {papers?.map(paper => <option key={paper.id} value={paper.id}>
           {[paper.session_title || paper.title, paper.subject_name, paper.section_label].join(' · ')}
@@ -42,12 +57,12 @@ export default function MarksSheet() {
     </div>
     {error ? <Feedback message={error} action={() => retry(value => value + 1)} /> :
       !papers ? <Loading /> : papers.length === 0 && <div className="empty">No exam papers scheduled.</div>}
-    {selection && <GradeSubmission key={selection} paper={selection} onSaving={setSaving} disabled={saving}
-      legacy={<PaperMarks paper={selection} onSaving={setSaving} />} />}
+    {selection && <GradeSubmission key={selection} paper={selection} onSaving={setSaving} disabled={saving} dirty={dirty} onDirty={setDirty}
+      legacy={<PaperMarks paper={selection} onSaving={setSaving} onDirty={setDirty} />} />}
   </section>
 }
 
-function PaperMarks({ paper, onSaving }) {
+function PaperMarks({ paper, onSaving, onDirty }) {
   const [sheet, setSheet] = useState(null)
   const [values, setValues] = useState({})
   const [error, setError] = useState('')
@@ -75,9 +90,14 @@ function PaperMarks({ paper, onSaving }) {
 
   const changes = sheet?.rows.filter(row => !row.locked && !sameMark(values[row.enrollment], markValue(row))) ?? []
 
+  useEffect(() => {
+    onDirty(changes.length > 0)
+    return () => onDirty(false)
+  }, [changes.length, onDirty])
+
   async function submit(event) {
     event.preventDefault()
-    if (!changes.length) return
+    if (pending || !changes.length) return
     setPending(true)
     onSaving(true)
     setSaved(0)
