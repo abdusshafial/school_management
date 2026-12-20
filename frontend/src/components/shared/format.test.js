@@ -10,6 +10,12 @@ test('missing or invalid dates have safe display and input values', () => {
   }
 })
 
+test('calendar dates reject impossible days while retaining valid leap days', () => {
+  assert.equal(dateLabel('2026-02-30'), '-')
+  assert.equal(dateLabel('2025-02-29'), '-')
+  assert.equal(dateLabel('2024-02-29'), '29 Feb 2024')
+})
+
 test('date-time inputs retain the school timezone', () => {
   assert.equal(schoolDateTimeValue('2026-12-18T20:05:00Z'), '2026-12-19T02:05')
 })

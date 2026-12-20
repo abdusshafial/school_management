@@ -2,7 +2,9 @@ const timeZone = 'Asia/Dhaka'
 
 export function dateLabel(value) {
   if (!value) return '—'
-  const date = new Date(value.length === 10 ? value + 'T00:00:00+06:00' : value)
+  const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const date = new Date(dateOnly ? value + 'T00:00:00Z' : value)
+  if (dateOnly && date.getUTCDate() !== Number(value.slice(-2))) return '-'
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('en-GB', { timeZone, dateStyle: 'medium' }).format(date)
 }
 
