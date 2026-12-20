@@ -118,6 +118,9 @@ class SchoolWorkflowTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=pay-01").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=inv-01").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=unknown").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/payments/?method=cash").json()["count"], 1)
+        self.assertEqual(self.client.get("/api/v1/fees/payments/?method=bank").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/payments/?method=unknown").status_code, 400)
         self.client.force_authenticate(self.accountant)
         payment["amount"] = "40.00"
         self.create("fees/payments", payment)

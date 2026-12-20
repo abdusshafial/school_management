@@ -23,6 +23,15 @@ function InvoiceFilters({ value, change }) {
   </div>
 }
 
+function PaymentFilters({ value, change }) {
+  return <div className="filters form-grid">
+    <label>Payment method<select value={value.method ?? ''} onChange={event => change({ ...value, method: event.target.value })}>
+      <option value="">All payment methods</option>
+      {methodOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+    </select></label>
+  </div>
+}
+
 export const feeRecords = {
   invoices: {
     path: 'fees/invoices/', title: 'Invoices', singular: 'invoice', write: finance,
@@ -45,7 +54,7 @@ export const feeRecords = {
   },
   payments: {
     path: 'fees/payments/', title: 'Payments', singular: 'payment', write: finance, edit: false,
-    search: true, searchPlaceholder: 'Payment, invoice or student',
+    search: true, searchPlaceholder: 'Payment, invoice or student', filters: PaymentFilters,
     detailsTitle: 'Payment receipt', detailsLabel: 'Receipt', details: payment => <PaymentReceipt payment={payment} />,
     columns: [
       column('reference', 'Payment reference'), column('invoice_reference', 'Invoice'),

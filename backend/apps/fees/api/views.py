@@ -66,6 +66,10 @@ class InvoiceViewSet(SchoolRecordsViewSet):
         return Response(self.get_serializer(self.get_queryset().get(pk=invoice.pk)).data)
 
 
+class PaymentQuery(SearchQuery):
+    method = serializers.ChoiceField(choices=Payment.Method.choices, required=False)
+
+
 class PaymentViewSet(WriteConflictMixin, mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     permission_classes = (SchoolRolePermission,)
     read_roles = FINANCE_READ
@@ -76,13 +80,16 @@ class PaymentViewSet(WriteConflictMixin, mixins.CreateModelMixin, viewsets.ReadO
         records = Payment.objects.select_related("invoice__enrollment__student").filter(
             status=Payment.Status.SUCCEEDED, kind=Payment.Kind.PAYMENT
         )
-        term = list_filters(self, SearchQuery).get("search")
+        filters = list_filters(self, PaymentQuery)
+        term = filters.get("search")
         if term:
             records = records.filter(
                 Q(reference__icontains=term) | Q(invoice__reference__icontains=term)
                 | Q(invoice__enrollment__student__full_name__icontains=term)
                 | Q(invoice__enrollment__student__student_number__icontains=term)
             )
+        if filters.get("method"):
+            records = records.filter(method=filters["method"])
         return scope_enrollments(records, self.request.user, prefix="invoice__enrollment__")
 
 
