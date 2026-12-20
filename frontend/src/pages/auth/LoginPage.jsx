@@ -38,7 +38,8 @@ export default function LoginPage() {
     <h1>Sign in</h1>
     <p>Use the account provided by your school.</p>
     <form onSubmit={submit}>
-      <label>Username<input name="username" autoComplete="username" required disabled={pending} /></label>
+      <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+        autoCorrect="off" required disabled={pending} /></label>
       <label>Password<span className="password-field">
         <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending} />
         <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
