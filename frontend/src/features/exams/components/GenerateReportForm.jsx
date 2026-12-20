@@ -26,6 +26,10 @@ export default function GenerateReportForm() {
     event.preventDefault()
     if (pending || !session || !enrollment) return
     const publish = event.nativeEvent.submitter?.value === 'publish'
+    if (publish) {
+      const student = enrollments.rows?.find(row => String(row.id) === enrollment)
+      if (!window.confirm('Publish the report card for ' + (student?.student_name ?? 'this student') + '?')) return
+    }
     setPending(true)
     setSaveError('')
     try {
