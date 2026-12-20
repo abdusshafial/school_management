@@ -65,6 +65,9 @@ function ApplicationDetails({ id, refresh }) {
   }, [path, retry])
 
   async function decide(status) {
+    if (saving) return
+    if (['approved', 'rejected'].includes(status) &&
+      !window.confirm(statuses[status].action + ' the application for ' + application.full_name + '?')) return
     setSaving(true)
     setDecisionError('')
     try {
@@ -95,7 +98,8 @@ function ApplicationDetails({ id, refresh }) {
       <div><dt>Status</dt><dd><ApplicationStatus status={application.status} /></dd></div>
     </dl>
     {decisionError && <Feedback message={decisionError} />}
-    {application.next_statuses.length > 0 && <div className="dialog-actions">
+    {application.next_statuses.length > 0 && <div className="dialog-actions" aria-busy={saving}>
+      {saving && <span role="status">Saving decision.</span>}
       {application.next_statuses.map(status => <button key={status} type="button" disabled={saving}
         className={'button ' + (status === 'rejected' ? 'secondary' : 'primary')} onClick={() => decide(status)}>
         {statuses[status].action}
