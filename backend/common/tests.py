@@ -112,11 +112,21 @@ class SchoolWorkflowTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/fees/invoices/?search=inv-01").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/invoices/?search=s001").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/invoices/?search=unknown").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=outstanding").json()["count"], 1)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=settled").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=unknown").status_code, 400)
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=pay-01").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=inv-01").json()["count"], 1)
         self.assertEqual(self.client.get("/api/v1/fees/payments/?search=unknown").json()["count"], 0)
+        self.client.force_authenticate(self.accountant)
+        payment["amount"] = "40.00"
+        self.create("fees/payments", payment)
+        self.client.force_authenticate(self.guardian)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=outstanding").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=settled").json()["count"], 1)
         self.client.force_authenticate(self.other_guardian)
         self.assertEqual(self.client.get("/api/v1/fees/invoices/").json()["count"], 0)
+        self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=settled").json()["count"], 0)
 
     def test_notices_respect_audience_and_publication(self):
         self.create("communication/notices", {"title": "Draft", "body": "Internal", "audience": "all"})

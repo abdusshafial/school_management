@@ -13,10 +13,20 @@ const money = (key, label) => column(key, label, row => currency(row[key]))
 const methodOptions = [option('cash', 'Cash'), option('bank', 'Bank transfer'), option('mobile', 'Mobile banking')]
 const amount = { type: 'number', step: '0.01', min: '0.01' }
 
+function InvoiceFilters({ value, change }) {
+  return <div className="filters form-grid">
+    <label>Balance<select value={value.balance_status ?? ''} onChange={event => change({ ...value, balance_status: event.target.value })}>
+      <option value="">All balances</option>
+      <option value="outstanding">Outstanding</option>
+      <option value="settled">Settled</option>
+    </select></label>
+  </div>
+}
+
 export const feeRecords = {
   invoices: {
     path: 'fees/invoices/', title: 'Invoices', singular: 'invoice', write: finance,
-    search: true, searchPlaceholder: 'Invoice reference, student name or ID',
+    search: true, searchPlaceholder: 'Invoice reference, student name or ID', filters: InvoiceFilters,
     columns: [
       column('reference', 'Invoice'), column('student_name', 'Student'), column('description', 'Description'),
       column('due_on', 'Due date', row => dateLabel(row.due_on)), money('total', 'Total'), money('paid', 'Paid'),

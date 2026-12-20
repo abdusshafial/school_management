@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.db.models import F, Q, Sum
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -16,6 +16,10 @@ from .serializers import FeeStructureSerializer, InvoiceSerializer, IssueInvoice
 
 FINANCE_WRITE = (Role.ADMIN, Role.ACCOUNTANT)
 FINANCE_READ = (*FINANCE_WRITE, Role.GUARDIAN, Role.STUDENT)
+
+
+class InvoiceQuery(SearchQuery):
+    balance_status = serializers.ChoiceField(choices=("outstanding", "settled"), required=False)
 
 
 class InvoiceViewSet(SchoolRecordsViewSet):
@@ -35,12 +39,17 @@ class InvoiceViewSet(SchoolRecordsViewSet):
             .annotate(paid=F("gross_paid") - F("refunded"), balance=F("total") - F("gross_paid") + F("refunded"))
             .order_by("-due_on", "id")
         )
-        term = list_filters(self, SearchQuery).get("search")
+        filters = list_filters(self, InvoiceQuery)
+        term = filters.get("search")
         if term:
             invoices = invoices.filter(
                 Q(reference__icontains=term) | Q(enrollment__student__full_name__icontains=term)
                 | Q(enrollment__student__student_number__icontains=term)
             )
+        if filters.get("balance_status") == "outstanding":
+            invoices = invoices.filter(balance__gt=0)
+        elif filters.get("balance_status") == "settled":
+            invoices = invoices.filter(balance__lte=0)
         return scope_enrollments(invoices, self.request.user, prefix="enrollment__")
 
     def perform_create(self, serializer):
