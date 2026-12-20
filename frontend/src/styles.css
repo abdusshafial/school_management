@@ -202,9 +202,12 @@ tbody tr:hover { background: #f8fbf9; }
 @media print {
   body:has(.receipt) .main-content > :not(.records-panel),
   body:has(.receipt) .sidebar, body:has(.receipt) .topbar,
+  body:has(.receipt) .mobile-overlay, body:has(.receipt) .skip-link,
   body:has(.receipt) .records-panel > :not(.dialog),
   body:has(.receipt) .dialog .icon-button, .receipt button { display: none; }
   body:has(.receipt) .app-shell { display: block; }
+  body:has(.receipt) .main-content { padding: 0; }
+  body:has(.receipt) .records-panel { border: 0; box-shadow: none; }
   body:has(.receipt) .dialog { position: static; max-height: none; max-width: none; width: auto; box-shadow: none; border: 0; }
   body:has(.receipt) .dialog::backdrop { background: transparent; }
 }
