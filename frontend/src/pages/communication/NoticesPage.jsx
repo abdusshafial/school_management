@@ -28,6 +28,7 @@ function NoticeFilters({ value, change }) {
     <label>Publication<select value={value.published ?? ''} onChange={event => change({ published: event.target.value })}>
       <option value="">All notices</option>
       <option value="true">Currently published</option>
+      <option value="false">Drafts</option>
     </select></label>
   </div>
 }
