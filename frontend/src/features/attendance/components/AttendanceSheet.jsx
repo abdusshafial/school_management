@@ -174,6 +174,9 @@ export default function AttendanceSheet() {
             {attendanceOptions.map(({ value, label }) => <button key={value} type="button" data-status={value}
               aria-pressed={values[row.enrollment] === value} disabled={pending}
               onClick={() => chooseStatus(row.enrollment, value)}>{label}</button>)}
+            {values[row.enrollment] !== row.status && <button type="button" disabled={pending}
+              aria-label={'Undo attendance edit for ' + row.student_name + ' (' + row.student_number + ')'}
+              onClick={() => chooseStatus(row.enrollment, row.status)}>Undo</button>}
           </div></td>
         </tr>)}</tbody>
       </table></div>
