@@ -1,6 +1,6 @@
 import PageHeader from '../../components/shared/PageHeader'
 import RecordsPage from '../../components/shared/RecordsPage'
-import { dateLabel } from '../../components/shared/format'
+import { dateTimeLabel } from '../../components/shared/format'
 import Status from '../../components/ui/Status'
 import { useAuth } from '../../context/AuthProvider'
 import { office, roleLabels } from '../../routes/navigation'
@@ -12,13 +12,20 @@ const resource = {
   search: true, searchPlaceholder: 'Search notice title or text',
   columns: [
     column('title', 'Title'), column('audience', 'Audience', row => audiences[row.audience]),
-    column('created_at', 'Created', row => dateLabel(row.created_at)),
-    column('published', 'Status', row => <Status tone={row.published ? 'positive' : 'neutral'}>{row.published ? 'Published' : 'Draft'}</Status>),
+    column('created_at', 'Created', row => dateTimeLabel(row.created_at)),
+    column('expires_at', 'Expires', row => row.expires_at ? dateTimeLabel(row.expires_at) : 'Never'),
+    column('published', 'Status', row => {
+      const expired = row.published && row.expires_at && new Date(row.expires_at) <= new Date()
+      return <Status tone={expired ? 'warning' : row.published ? 'positive' : 'neutral'}>
+        {expired ? 'Expired' : row.published ? 'Published' : 'Draft'}
+      </Status>
+    }),
   ],
   fields: [
     field('title', 'Title', { maxLength: 150 }),
     field('audience', 'Audience', { type: 'select', options: Object.entries(audiences).map(([code, label]) => option(code, label)), default: 'all' }),
     field('body', 'Notice', { type: 'textarea', maxLength: 10000 }),
+    field('expires_at', 'Expiry (optional)', { type: 'datetime-local', required: false }),
     field('published', 'Publish notice', { type: 'boolean' }),
   ],
 }
