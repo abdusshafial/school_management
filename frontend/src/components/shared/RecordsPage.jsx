@@ -7,7 +7,7 @@ import Dialog from '../ui/Dialog'
 import { Feedback, Loading } from './Feedback'
 import RecordForm from './RecordForm'
 
-const pageSize = 25
+const pageSizes = [25, 50, 100]
 
 export default function RecordsPage(props) {
   return <Records key={props.resource.path} {...props} />
@@ -16,6 +16,7 @@ export default function RecordsPage(props) {
 function Records({ resource }) {
   const { user } = useAuth()
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(pageSizes[0])
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState({})
@@ -54,7 +55,7 @@ function Records({ resource }) {
       if (!controller.signal.aborted) setError(failure.message)
     })
     return () => controller.abort()
-  }, [page, query, filters, filterError, resource, revision])
+  }, [page, pageSize, query, filters, filterError, resource, revision])
 
   function submitSearch(event) {
     event.preventDefault()
@@ -107,6 +108,12 @@ function Records({ resource }) {
           </table></div>
           <div className="pagination">
             <span>{(page - 1) * pageSize + 1}–{Math.min(result.count, page * pageSize)} of {result.count}</span>
+            <label>Rows per page<select value={pageSize} onChange={event => {
+              setPageSize(Number(event.target.value))
+              setPage(1)
+            }}>
+              {pageSizes.map(size => <option key={size} value={size}>{size}</option>)}
+            </select></label>
             <div><button className="button secondary" disabled={!result.previous} onClick={() => setPage(value => value - 1)}>Previous</button>
               <button className="button secondary" disabled={!result.next} onClick={() => setPage(value => value + 1)}>Next</button></div>
           </div>
