@@ -4,6 +4,7 @@ import { dateTimeLabel } from '../../../components/shared/format'
 import Status from '../../../components/ui/Status'
 import { configureGradeSheet, getGradeSheet, saveGradeDraft, transitionGradeSheet } from '../../../services/api/exams.api'
 import GradeSheetSetup from './GradeSheetSetup'
+import { matchesStudent } from '../../students/matchesStudent'
 import { currentGrade, previewAverages } from '../gradePreview'
 
 const tones = { draft: 'neutral', submitted: 'warning', approved: 'positive', pending: 'warning', rejected: 'negative' }
@@ -104,10 +105,12 @@ function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
   const [values, setValues] = useState(initial)
   const [reason, setReason] = useState('')
   const [confirmSubmit, setConfirmSubmit] = useState(false)
+  const [search, setSearch] = useState('')
   const marks = sheet.mode === 'marks'
   const draft = sheet.status === 'draft'
   const pending = sheet.change_requests.find(request => request.status === 'pending')
   const preview = values.map(value => currentGrade(value, sheet))
+  const visibleRows = sheet.rows.map((row, index) => ({ row, index })).filter(({ row }) => matchesStudent(row, search))
   const changed = values.flatMap((value, index) => JSON.stringify(value) !== JSON.stringify(initial[index]) ? [index] : [])
   useEffect(() => {
     onDirty(changed.length > 0)
@@ -133,7 +136,14 @@ function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
   }
 
   return <div className="marks-form">
+    {sheet.rows.length > 0 && <div className="filters">
+      <label>Find student<input type="search" placeholder="Name or roll number" value={search}
+        onChange={event => setSearch(event.target.value)} />
+        <small role="status">{visibleRows.length} of {sheet.rows.length} students shown</small>
+      </label>
+    </div>}
     {sheet.rows.length === 0 ? <div className="empty">No eligible enrollments for this paper.</div> :
+      visibleRows.length === 0 ? <div className="empty">No students match your search.</div> :
       <div className="table-scroll"><table>
         <thead><tr><th scope="col">Student</th><th scope="col">Roll</th>
           {marks ? sheet.criteria.map(item => <th scope="col" key={item.label}>{item.label} / {item.maximum}</th>) :
@@ -142,7 +152,7 @@ function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
           {marks && <><th scope="col">Total / {sheet.max_marks}</th><th scope="col">Percent</th></>}
           <th scope="col">Grade</th><th scope="col">Point</th><th scope="col">GPA preview</th><th scope="col">CGPA preview</th>
         </tr></thead>
-        <tbody>{sheet.rows.map((row, index) => {
+        <tbody>{visibleRows.map(({ row, index }) => {
           const value = values[index]
           const grade = preview[index]
           const averages = previewAverages(row, grade.point, sheet.weight)
