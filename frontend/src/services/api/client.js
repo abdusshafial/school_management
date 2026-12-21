@@ -64,7 +64,15 @@ async function fetchJson(path, { body, headers, token, responseType, ...options 
     throw new ApiError(0, { detail: 'Could not connect. Check your connection and try again.' })
   }
   if (response.ok && responseType === 'blob') return response.blob()
-  const data = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null
+  let data = null
+  if (response.headers.get('content-type')?.includes('application/json')) {
+    try {
+      data = await response.json()
+    } catch (error) {
+      if (error.name === 'AbortError') throw error
+      if (response.ok) throw new ApiError(response.status, { detail: 'The service returned an invalid response. Please try again.' })
+    }
+  }
   if (!response.ok) throw new ApiError(response.status, data)
   return data
 }
