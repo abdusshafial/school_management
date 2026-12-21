@@ -8,6 +8,7 @@ export default function LoginPage() {
   const auth = useAuth()
   const location = useLocation()
   const [visible, setVisible] = useState(false)
+  const [capsLock, setCapsLock] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const destination = location.state?.from
@@ -41,9 +42,13 @@ export default function LoginPage() {
       <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
         autoCorrect="off" required disabled={pending} /></label>
       <label>Password<span className="password-field">
-        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending} />
+        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending}
+          aria-describedby={capsLock ? 'caps-lock-hint' : undefined}
+          onKeyDown={event => setCapsLock(event.getModifierState('CapsLock'))}
+          onKeyUp={event => setCapsLock(event.getModifierState('CapsLock'))}
+          onBlur={() => setCapsLock(false)} />
         <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
-      </span></label>
+      </span>{capsLock && <small id="caps-lock-hint" role="status">Caps Lock is on.</small>}</label>
       {error && <Feedback message={error} />}
       <button className="button primary" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
     </form>
