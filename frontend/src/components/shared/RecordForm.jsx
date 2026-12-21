@@ -43,7 +43,8 @@ export default function RecordForm({ resource, record, close, saved }) {
     setLoadError('')
     Promise.all(fields.filter(field => field.from).map(async field => {
       const records = await listAllRecords(field.from, field.query, controller.signal)
-      return [field.key, records.map(row => ({
+      const available = field.filterOptions ? records.filter(field.filterOptions) : records
+      return [field.key, available.map(row => ({
         value: String(row.id),
         label: field.labelFor ? field.labelFor(row) : row.label ?? row.name ?? row.full_name ?? row.id,
       }))]

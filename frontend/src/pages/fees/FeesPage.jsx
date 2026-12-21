@@ -64,6 +64,9 @@ export const feeRecords = {
     ],
     fields: [
       reference('invoice', 'Invoice', 'fees/invoices/', {
+        query: { balance_status: 'outstanding' },
+        filterOptions: row => !row.voided_at,
+        emptyOptions: 'No open invoices with a balance',
         labelFor: row => row.reference + ' / ' + row.student_name + ' / Due ' + currency(row.balance),
       }),
       field('reference', 'Payment reference', { maxLength: 50 }), field('amount', 'Amount (BDT)', amount),
