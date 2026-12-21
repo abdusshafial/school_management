@@ -3,6 +3,7 @@ import { CalendarCheck, Check } from 'lucide-react'
 import { Feedback, Loading } from '../../../components/shared/Feedback'
 import { schoolDate } from '../../../components/shared/format'
 import { attendanceOptions } from '../statuses'
+import { matchesStudent } from '../../students/matchesStudent'
 import { getAttendanceRegister, listClasses, listSections, saveAttendance } from '../../../services/api/attendance.api'
 
 const registerStatuses = [...attendanceOptions, { value: 'unmarked', label: 'Unmarked' }]
@@ -20,6 +21,7 @@ export default function AttendanceSheet() {
   const [values, setValues] = useState({})
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -55,6 +57,7 @@ export default function AttendanceSheet() {
   }, [section, date, registerAttempt, canLoadRegister])
 
   const rows = sheet?.rows ?? []
+  const visibleRows = rows.filter(row => matchesStudent(row, search))
   const summary = Object.fromEntries(registerStatuses.map(({ value }) => [value, 0]))
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
   const changes = rows.filter(row => values[row.enrollment] && values[row.enrollment] !== row.status)
@@ -75,6 +78,7 @@ export default function AttendanceSheet() {
   }
 
   function clearRegister() {
+    setSearch('')
     setSheet(null)
     setValues({})
     setSaved(false)
@@ -88,7 +92,7 @@ export default function AttendanceSheet() {
 
   async function submit(event) {
     event.preventDefault()
-    if (!changes.length) return
+    if (pending || !changes.length) return
     setError('')
     setSaved(false)
     setPending(true)
@@ -153,6 +157,13 @@ export default function AttendanceSheet() {
         <div><dt>Enrolled</dt><dd>{rows.length}</dd></div>
         {registerStatuses.map(({ value, label }) => <div key={value} data-status={value}><dt>{label}</dt><dd>{summary[value]}</dd></div>)}
       </dl>
+      <div className="filters">
+        <label>Find student<input type="search" placeholder="Name, student ID or roll" value={search}
+          onChange={event => setSearch(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
+          <small role="status">{visibleRows.length} of {rows.length} students shown</small>
+        </label>
+      </div>
       <div className="sheet-toolbar">
         <span>{changes.length} unsaved</span>
         <div className="record-actions">
@@ -163,12 +174,12 @@ export default function AttendanceSheet() {
           <button className="button secondary" type="button" disabled={pending || !summary.unmarked} onClick={() => {
             setSaved(false)
             setValues(previous => Object.fromEntries(rows.map(row => [row.enrollment, previous[row.enrollment] || 'present'])))
-          }}>Mark unmarked present</button>
+          }}>Mark all unmarked present</button>
         </div>
       </div>
-      <div className="table-scroll"><table>
+      {visibleRows.length === 0 ? <div className="empty">No students match your search.</div> : <div className="table-scroll"><table>
         <thead><tr><th scope="col">Student</th><th scope="col">Status</th></tr></thead>
-        <tbody>{rows.map(row => <tr key={row.enrollment}>
+        <tbody>{visibleRows.map(row => <tr key={row.enrollment}>
           <td><strong>{row.student_name}</strong><small className="row-caption">{row.student_number}{row.roll_no != null && ' · Roll ' + row.roll_no}</small></td>
           <td><div className="status-toggles" role="group" aria-label={'Attendance for ' + row.student_name + ' (' + row.student_number + ')'}>
             {attendanceOptions.map(({ value, label }) => <button key={value} type="button" data-status={value}
@@ -179,7 +190,7 @@ export default function AttendanceSheet() {
               onClick={() => chooseStatus(row.enrollment, row.status)}>Undo</button>}
           </div></td>
         </tr>)}</tbody>
-      </table></div>
+      </table></div>}
       <div className="sheet-toolbar">
         <span role="status">{saved && <><Check size={17} /> Attendance saved</>}</span>
         <button className="button primary" disabled={pending || !changes.length}>{pending ? 'Saving…' : 'Save attendance'}</button>
