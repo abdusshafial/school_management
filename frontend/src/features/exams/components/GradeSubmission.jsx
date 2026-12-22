@@ -137,7 +137,7 @@ function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
 
   return <div className="marks-form">
     {sheet.rows.length > 0 && <div className="filters">
-      <label>Find student<input type="search" placeholder="Name or roll number" value={search}
+      <label>Find student<input type="search" placeholder="Name, student ID or roll" value={search}
         onChange={event => setSearch(event.target.value)} />
         <small role="status">{visibleRows.length} of {sheet.rows.length} students shown</small>
       </label>
@@ -159,6 +159,7 @@ function GradeEntryTable({ sheet, busy, save, transition, onDirty }) {
           const accessible = row.student_name + ' (' + (row.roll_no ?? row.enrollment) + ')'
           return <tr key={row.enrollment}>
             <th scope="row">{row.student_name}
+              {row.student_number && <small className="row-caption">{row.student_number}</small>}
               {grade.missing.length > 0 && <small className="row-caption">Missing {grade.missing.join(', ')}</small>}
             </th>
             <td>{row.roll_no ?? '—'}</td>

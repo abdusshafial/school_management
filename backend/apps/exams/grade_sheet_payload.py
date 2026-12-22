@@ -63,7 +63,7 @@ def sheet_payload(paper, user, sheet=None):
             "can_configure": user.school_role in SCHOOL_OFFICE and bool(paper.session_id) and not paper.results.exists(),
         }
     roster = list(sheet_roster(sheet).order_by("roll_no", "student__full_name", "pk").values_list(
-        "pk", "student__full_name", "roll_no", "student_id",
+        "pk", "student__full_name", "roll_no", "student_id", "student__student_number",
     ))
     entries = {entry.enrollment_id: entry for entry in sheet.entries.all()}
     bands = list(paper.session.grading_scheme.bands.all())
@@ -96,7 +96,7 @@ def sheet_payload(paper, user, sheet=None):
         ],
         "rows": [
             {
-                "enrollment": pk, "student_name": name, "roll_no": roll,
+                "enrollment": pk, "student_name": name, "roll_no": roll, "student_number": student_number,
                 "marks": entries[pk].marks if pk in entries else [],
                 "rating": entries[pk].rating if pk in entries else "",
                 "absent": pk in entries and entries[pk].absent,
@@ -107,6 +107,6 @@ def sheet_payload(paper, user, sheet=None):
                 "history_points": str(history.get(student_id, (ZERO, ZERO))[0]),
                 "history_weight": str(history.get(student_id, (ZERO, ZERO))[1]),
             }
-            for pk, name, roll, student_id in roster
+            for pk, name, roll, student_id, student_number in roster
         ],
     }

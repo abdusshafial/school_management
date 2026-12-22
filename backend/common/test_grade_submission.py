@@ -82,6 +82,7 @@ class GradeSubmissionTests(TestCase):
         self.assertEqual(wrong.status_code, 400, wrong.content)
         incomplete = self.draft(revision, [{"enrollment": first, "marks": [18, None]}]).json()
         self.assertEqual(incomplete["rows"][0]["missing"], ["Term exam"])
+        self.assertEqual(incomplete["rows"][0]["student_number"], "G-1")
         self.assertEqual(self.transition(incomplete["revision"], "submit").status_code, 400)
         self.assertEqual(self.draft(revision, [{"enrollment": first, "marks": [18, 62]}]).status_code, 409)
         saved = self.draft(incomplete["revision"], [
