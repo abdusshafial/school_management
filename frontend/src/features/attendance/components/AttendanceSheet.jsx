@@ -22,6 +22,7 @@ export default function AttendanceSheet() {
   const [pending, setPending] = useState(false)
   const [saved, setSaved] = useState(false)
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,7 +58,8 @@ export default function AttendanceSheet() {
   }, [section, date, registerAttempt, canLoadRegister])
 
   const rows = sheet?.rows ?? []
-  const visibleRows = rows.filter(row => matchesStudent(row, search))
+  const visibleRows = rows.filter(row => matchesStudent(row, search) &&
+    (!statusFilter || (values[row.enrollment] || 'unmarked') === statusFilter))
   const summary = Object.fromEntries(registerStatuses.map(({ value }) => [value, 0]))
   for (const row of rows) summary[values[row.enrollment] || 'unmarked'] += 1
   const changes = rows.filter(row => values[row.enrollment] && values[row.enrollment] !== row.status)
@@ -79,6 +81,7 @@ export default function AttendanceSheet() {
 
   function clearRegister() {
     setSearch('')
+    setStatusFilter('')
     setSheet(null)
     setValues({})
     setSaved(false)
@@ -163,6 +166,10 @@ export default function AttendanceSheet() {
           onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
           <small role="status">{visibleRows.length} of {rows.length} students shown</small>
         </label>
+        <label>Status<select value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
+          <option value="">All statuses</option>
+          {registerStatuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select></label>
       </div>
       <div className="sheet-toolbar">
         <span>{changes.length} unsaved</span>
@@ -177,7 +184,7 @@ export default function AttendanceSheet() {
           }}>Mark all unmarked present</button>
         </div>
       </div>
-      {visibleRows.length === 0 ? <div className="empty">No students match your search.</div> : <div className="table-scroll"><table>
+      {visibleRows.length === 0 ? <div className="empty">No students match your filters.</div> : <div className="table-scroll"><table>
         <thead><tr><th scope="col">Student</th><th scope="col">Status</th></tr></thead>
         <tbody>{visibleRows.map(row => <tr key={row.enrollment}>
           <td><strong>{row.student_name}</strong><small className="row-caption">{row.student_number}{row.roll_no != null && ' · Roll ' + row.roll_no}</small></td>
