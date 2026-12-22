@@ -176,6 +176,31 @@ class SchoolWorkflowTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/communication/notices/?search=draft").json()["count"], 0)
 
 
+    def test_expired_notice_filter_respects_publication_and_role(self):
+        from apps.communication.models import Notice
+
+        now = timezone.now()
+        Notice.objects.create(
+            title="Expired announcement", body="Old news", published=True,
+            published_at=now - timedelta(days=2), expires_at=now - timedelta(days=1),
+        )
+        Notice.objects.create(title="Expired draft", body="Draft", expires_at=now - timedelta(days=1))
+        self.create("communication/notices", {
+            "title": "Active announcement", "body": "Current news", "published": True,
+        })
+
+        url = "/api/v1/communication/notices/?published=expired"
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([notice["title"] for notice in response.json()["results"]], ["Expired announcement"])
+        self.assertEqual(self.client.get(url + "&search=unknown").json()["count"], 0)
+
+        self.client.force_authenticate(self.guardian)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([notice["title"] for notice in response.json()["results"]], ["Active announcement"])
+
+
     def test_guardian_metadata_and_targeted_notice(self):
         link = StudentGuardian.objects.get(student_id=self.student, parent=self.guardian)
         link.relationship = "mother"

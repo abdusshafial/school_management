@@ -36,6 +36,7 @@ function NoticeFilters({ value, change }) {
       <option value="">All notices</option>
       <option value="true">Currently published</option>
       <option value="false">Drafts</option>
+      <option value="expired">Expired</option>
     </select></label>
   </div>
 }

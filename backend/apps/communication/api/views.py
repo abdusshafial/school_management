@@ -22,13 +22,16 @@ class NoticeViewSet(SchoolRecordsViewSet):
         if term:
             queryset = queryset.filter(Q(title__icontains=term) | Q(body__icontains=term))
         publication = self.request.query_params.get("published") if self.action == "list" else None
+        now = timezone.now()
         if role in self.write_roles:
             if publication == "false":
                 return queryset.filter(published=False)
+            if publication == "expired":
+                return queryset.filter(published=True, published_at__lte=now, expires_at__lte=now)
             if publication != "true":
                 return queryset
-        queryset = queryset.filter(published=True, published_at__lte=timezone.now()).filter(
-            Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+        queryset = queryset.filter(published=True, published_at__lte=now).filter(
+            Q(expires_at__isnull=True) | Q(expires_at__gt=now)
         )
         if role in self.write_roles:
             return queryset
