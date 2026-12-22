@@ -131,6 +131,32 @@ class SchoolWorkflowTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/fees/invoices/").json()["count"], 0)
         self.assertEqual(self.client.get("/api/v1/fees/invoices/?balance_status=settled").json()["count"], 0)
 
+    def test_overdue_invoice_filter_excludes_paid_voided_and_current_invoices(self):
+        from apps.fees.models import Invoice
+
+        self.client.force_authenticate(self.accountant)
+        invoices = {}
+        for reference, days in (("LATE", -1), ("PAID", -1), ("VOID", -1), ("TODAY", 0), ("FUTURE", 1)):
+            invoices[reference] = self.create("fees/invoices", {
+                "reference": reference, "enrollment": self.enrollment, "description": "Tuition",
+                "total": "100.00", "due_on": self.today + timedelta(days=days),
+            })
+        self.create("fees/payments", {
+            "invoice": invoices["PAID"], "reference": "PAID-RECEIPT", "amount": "100.00",
+            "received_on": self.today, "method": "cash",
+        })
+        Invoice.objects.filter(pk=invoices["VOID"]).update(voided_at=timezone.now())
+
+        url = "/api/v1/fees/invoices/?balance_status=overdue"
+        for user in (self.accountant, self.guardian):
+            self.client.force_authenticate(user)
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual([invoice["reference"] for invoice in response.json()["results"]], ["LATE"])
+            self.assertEqual(self.client.get(url + "&search=unknown").json()["count"], 0)
+        self.client.force_authenticate(self.other_guardian)
+        self.assertEqual(self.client.get(url).json()["count"], 0)
+
     def test_notices_respect_audience_and_publication(self):
         self.create("communication/notices", {"title": "Draft", "body": "Internal", "audience": "all"})
         self.create("communication/notices", {

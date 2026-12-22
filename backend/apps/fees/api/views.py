@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db.models import F, Q, Sum
+from django.utils import timezone
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -19,7 +20,7 @@ FINANCE_READ = (*FINANCE_WRITE, Role.GUARDIAN, Role.STUDENT)
 
 
 class InvoiceQuery(SearchQuery):
-    balance_status = serializers.ChoiceField(choices=("outstanding", "settled"), required=False)
+    balance_status = serializers.ChoiceField(choices=("outstanding", "settled", "overdue"), required=False)
 
 
 class InvoiceViewSet(SchoolRecordsViewSet):
@@ -50,6 +51,8 @@ class InvoiceViewSet(SchoolRecordsViewSet):
             invoices = invoices.filter(balance__gt=0)
         elif filters.get("balance_status") == "settled":
             invoices = invoices.filter(balance__lte=0)
+        elif filters.get("balance_status") == "overdue":
+            invoices = invoices.filter(balance__gt=0, due_on__lt=timezone.localdate(), voided_at__isnull=True)
         return scope_enrollments(invoices, self.request.user, prefix="enrollment__")
 
     def perform_create(self, serializer):

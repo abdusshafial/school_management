@@ -18,6 +18,7 @@ function InvoiceFilters({ value, change }) {
     <label>Balance<select value={value.balance_status ?? ''} onChange={event => change({ ...value, balance_status: event.target.value })}>
       <option value="">All balances</option>
       <option value="outstanding">Outstanding</option>
+      <option value="overdue">Overdue</option>
       <option value="settled">Settled</option>
     </select></label>
   </div>
