@@ -87,6 +87,8 @@ function Records({ resource }) {
           <button className="icon-button" aria-label="Search"><Search size={18} /></button>
         </form>}
         {filtered && <button type="button" className="button secondary" onClick={clearFilters}>Clear filters</button>}
+        <button type="button" className="button secondary" disabled={!result}
+          onClick={() => { setPage(1); reload(value => value + 1) }}>Refresh</button>
         {canWrite && <button className="button primary" onClick={() => edit({})}><Plus size={18} />Add {resource.singular}</button>}
       </div>
     </div>
