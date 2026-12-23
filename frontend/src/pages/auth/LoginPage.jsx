@@ -36,18 +36,21 @@ export default function LoginPage() {
   }
 
   return <div className="auth-form">
-    <h1>Sign in</h1>
-    <p>Use the account provided by your school.</p>
+    <div className="auth-form-heading">
+      <span className="auth-eyebrow">WELCOME BACK</span>
+      <h1>Sign in</h1>
+      <p>Use the account provided by your school to continue.</p>
+    </div>
     <form onSubmit={submit}>
-      <label>Username<input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+      <label htmlFor="login-username">Username<input id="login-username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
         autoCorrect="off" required disabled={pending} /></label>
-      <label>Password<span className="password-field">
-        <input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending}
+      <label htmlFor="login-password">Password<span className="password-field">
+        <input id="login-password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending}
           aria-describedby={capsLock ? 'caps-lock-hint' : undefined}
           onKeyDown={event => setCapsLock(event.getModifierState('CapsLock'))}
           onKeyUp={event => setCapsLock(event.getModifierState('CapsLock'))}
           onBlur={() => setCapsLock(false)} />
-        <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+        <button type="button" className="icon-button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       </span>{capsLock && <small id="caps-lock-hint" role="status">Caps Lock is on.</small>}</label>
       {error && <Feedback message={error} />}
       <button className="button primary" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>

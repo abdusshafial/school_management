@@ -74,10 +74,15 @@ button:disabled { cursor: default; opacity: .56; }
 .art-clipboard { bottom: 10%; right: 18%; transform: rotate(7deg); }
 .auth-content { display: grid; place-items: center; padding: 2rem; }
 .auth-form { width: min(100%, 24rem); }
+.auth-form-heading { margin-bottom: 2rem; }
+.auth-eyebrow { display: inline-block; margin-bottom: .8rem; color: #32715b; font-size: .76rem; font-weight: 750; letter-spacing: .13em; }
 .auth-form h1 { font-size: 2.5rem; }
-.auth-form p { color: var(--muted); margin: .65rem 0 2rem; }
+.auth-form-heading p { color: var(--muted); margin-top: .65rem; line-height: 1.55; }
 .auth-form form { display: grid; gap: 1.15rem; }
 .auth-form form > .primary { min-height: 2.85rem; margin-top: .3rem; }
+.auth-form form input { min-height: 2.9rem; transition: border-color .15s ease, box-shadow .15s ease; }
+.auth-form form input:focus { border-color: #43856b; box-shadow: 0 0 0 3px #43856b1c; outline: none; }
+.auth-support { color: var(--muted); margin-top: 1.55rem; font-size: .88rem; line-height: 1.5; }
 .password-field { position: relative; }
 .password-field input { padding-right: 2.75rem; }
 .password-field .icon-button { position: absolute; right: .23rem; top: 50%; transform: translateY(-50%); }
