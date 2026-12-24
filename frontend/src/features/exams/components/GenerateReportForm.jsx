@@ -78,8 +78,8 @@ export default function GenerateReportForm() {
     <div className="sheet-toolbar">
       <span>{pending ? 'Calculating…' : ''}</span>
       <div className="result-actions">
-        <button className="button secondary" type="submit" value="draft" disabled={pending || !enrollment}>Calculate draft</button>
-        <button className="button primary" type="submit" value="publish" disabled={pending || !enrollment}>Publish result</button>
+        <button className="button secondary" type="submit" value="draft" disabled={pending || loading || !enrollment}>Calculate draft</button>
+        <button className="button primary" type="submit" value="publish" disabled={pending || loading || !enrollment}>Publish result</button>
       </div>
     </div>
   </form>
