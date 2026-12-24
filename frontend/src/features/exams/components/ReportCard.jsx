@@ -30,6 +30,7 @@ export default function ReportCard({ result }) {
         <dd>{dateTimeLabel(result.published_at ?? result.calculated_at)}</dd></div>
     </dl>
     <div className="table-scroll report-table"><table>
+      <caption className="report-table-caption">Subject marks and grades</caption>
       <thead><tr><th scope="col">Subject</th><th scope="col">Marks</th><th scope="col">Score %</th>
         <th scope="col">Pass mark</th><th scope="col">Grade</th><th scope="col">Point</th><th scope="col">Weight</th></tr></thead>
       <tbody>{result.breakdown.map(row => <tr key={row.paper_id}>
