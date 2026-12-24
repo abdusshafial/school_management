@@ -40,7 +40,7 @@ export default function ReportCard({ result }) {
         <td>{row.mode === 'rating' ? '—' : row.pass_marks}</td><td>{row.letter}</td><td>{row.point}</td><td>{row.weight}</td>
       </tr>)}</tbody>
     </table></div>
-    <dl className="attendance-summary report-totals">
+    <dl className="attendance-summary report-totals" aria-label="Result summary">
       {marked.length > 0 && <div><dt>Total marks</dt><dd>{result.total_marks} / {maximum.toLocaleString('en-BD')}</dd></div>}
       {percentage != null && <div><dt>Percentage</dt><dd>{percentage}%</dd></div>}
       <div><dt>Exam GPA</dt><dd>{result.gpa}</dd></div>
