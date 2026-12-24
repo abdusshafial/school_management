@@ -252,6 +252,7 @@ tbody tr:hover { background: #f8fbf9; }
 .report-metadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .9rem; margin: 1.3rem 0; }
 .report-metadata dd { margin: .22rem 0 0; font-weight: 650; }
 .report-table tbody th { background: #fff; white-space: normal; }
+.report-table-caption { padding: 0 1rem .6rem; color: var(--muted); font-size: .86rem; font-weight: 620; text-align: left; }
 .report-totals { padding: 1rem 0 .65rem; }
 .report-totals .result-pass { color: #24613d; }
 .report-totals .result-fail { color: #982f33; }
