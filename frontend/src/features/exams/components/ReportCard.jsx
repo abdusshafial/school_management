@@ -4,6 +4,12 @@ import { dateTimeLabel } from '../../../components/shared/format'
 export default function ReportCard({ result }) {
   const marked = result.breakdown.filter(row => row.mode !== 'rating')
   const maximum = marked.reduce((total, row) => total + Number(row.max_marks), 0)
+  const absentCount = result.breakdown.filter(row => row.status === 'absent').length
+  const percentage = maximum > 0 ? (Number(result.total_marks) / maximum * 100).toFixed(1) : null
+  const cgpa = result.cgpa?.value != null
+    ? result.cgpa.value + ' / ' + result.cgpa.scale
+    : '—'
+
   return <article className="panel report-card" aria-labelledby="report-title">
     <header className="report-heading">
       <div><p>School Desk · {result.year_name}</p><h2 id="report-title">{result.exam_title} report card</h2></div>
@@ -11,11 +17,12 @@ export default function ReportCard({ result }) {
     </header>
     <dl className="report-metadata">
       <div><dt>Student</dt><dd>{result.student_name}</dd></div>
-      <div><dt>Student ID</dt><dd>{result.student_number}</dd></div>
+      <div><dt>Student ID</dt><dd>{result.student_number || '—'}</dd></div>
       <div><dt>Section</dt><dd>{result.section_label}</dd></div>
       <div><dt>Roll number</dt><dd>{result.roll_no ?? '—'}</dd></div>
       <div><dt>Grading scale</dt><dd>{result.grading_scale}</dd></div>
-      <div><dt>{result.published_at ? 'Published' : 'Calculated'}</dt><dd>{dateTimeLabel(result.published_at ?? result.calculated_at)}</dd></div>
+      <div><dt>{result.published_at ? 'Published' : 'Calculated'}</dt>
+        <dd>{dateTimeLabel(result.published_at ?? result.calculated_at)}</dd></div>
     </dl>
     <div className="table-scroll report-table"><table>
       <thead><tr><th scope="col">Subject</th><th scope="col">Marks</th><th scope="col">Pass mark</th>
@@ -28,9 +35,11 @@ export default function ReportCard({ result }) {
     </table></div>
     <dl className="attendance-summary report-totals">
       {marked.length > 0 && <div><dt>Total marks</dt><dd>{result.total_marks} / {maximum.toLocaleString('en-BD')}</dd></div>}
+      {percentage != null && <div><dt>Percentage</dt><dd>{percentage}%</dd></div>}
       <div><dt>Exam GPA</dt><dd>{result.gpa}</dd></div>
-      <div><dt>CGPA</dt><dd>{result.cgpa ? result.cgpa.value + ' / ' + result.cgpa.scale : '—'}</dd></div>
-      <div><dt>Result</dt><dd>{result.passed ? 'Passed' : 'Failed'}</dd></div>
+      <div><dt>CGPA</dt><dd>{cgpa}</dd></div>
+      <div><dt>Absent papers</dt><dd>{absentCount}</dd></div>
+      <div><dt>Result</dt><dd className={result.passed ? 'result-pass' : 'result-fail'}>{result.passed ? 'Passed' : 'Failed'}</dd></div>
     </dl>
     {result.cgpa && <p className="report-note">CGPA includes {result.cgpa.sessions} published {result.cgpa.sessions === 1 ? 'exam' : 'exams'} on the same point scale through this report’s publication date.</p>}
   </article>

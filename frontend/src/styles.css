@@ -253,6 +253,9 @@ tbody tr:hover { background: #f8fbf9; }
 .report-metadata dd { margin: .22rem 0 0; font-weight: 650; }
 .report-table tbody th { background: #fff; white-space: normal; }
 .report-totals { padding: 1rem 0 .65rem; }
+.report-totals .result-pass { color: #24613d; }
+.report-totals .result-fail { color: #982f33; }
+.report-note { margin-top: .6rem; line-height: 1.5; }
 @media (max-width: 650px) {
   .report-filters { grid-template-columns: minmax(0, 1fr); }
   .report-card { padding: .9rem; }
