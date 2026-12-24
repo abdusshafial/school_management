@@ -76,7 +76,7 @@ export default function GenerateReportForm() {
     {empty && <p className="empty">{empty}</p>}
     {(saveError || failure.error) && <div role="alert"><Feedback message={saveError || failure.error} action={saveError ? undefined : failure.retry} /></div>}
     <div className="sheet-toolbar">
-      <span>{pending ? 'Calculating…' : ''}</span>
+      <span role="status" aria-live="polite">{pending ? 'Calculating…' : ''}</span>
       <div className="result-actions">
         <button className="button secondary" type="submit" value="draft" disabled={pending || loading || !enrollment}>Calculate draft</button>
         <button className="button primary" type="submit" value="publish" disabled={pending || loading || !enrollment}>Publish result</button>
