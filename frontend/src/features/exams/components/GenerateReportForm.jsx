@@ -72,6 +72,7 @@ export default function GenerateReportForm() {
         </option>)}
       </select></label>
     </div>
+    {enrollments.rows && <p className="report-builder-summary" role="status">{enrollments.rows.length} {enrollments.rows.length === 1 ? 'student' : 'students'} available in this section.</p>}
     {loading && <Loading label="Loading report card choices…" />}
     {empty && <p className="empty">{empty}</p>}
     {(saveError || failure.error) && <div role="alert"><Feedback message={saveError || failure.error} action={saveError ? undefined : failure.retry} /></div>}
