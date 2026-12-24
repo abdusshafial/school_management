@@ -17,7 +17,7 @@ const cards = {
       <Link className="data-link" to={String(row.id)}>{row.student_name}</Link>
       {row.student_number && <small className="row-caption">{row.student_number}</small>}
     </>),
-    column('exam_title', 'Exam'), column('section_label', 'Section'),
+    column('exam_title', 'Exam'), column('year_name', 'School year'), column('section_label', 'Section'),
     column('total_marks', 'Total marks', row => row.percentage == null ? '—' : row.total_marks),
     column('percentage', 'Percentage', row => row.percentage == null ? '—' : row.percentage + '%'),
     column('gpa', 'GPA'),
