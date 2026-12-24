@@ -42,7 +42,7 @@ export default function GenerateReportForm() {
     }
   }
 
-  return <form className="panel report-builder" onSubmit={submit}>
+  return <form className="panel report-builder" aria-busy={pending || loading} onSubmit={submit}>
     <div className="panel-heading"><div><h2>Calculate a report card</h2><p>Enter a score or absence for every paper before calculating.</p></div></div>
     <div className="filters report-filters">
       <label>Exam session<select value={session?.id ?? ''} required disabled={!sessions.rows || pending} onChange={event => {
