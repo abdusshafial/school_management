@@ -44,7 +44,7 @@ function PublicationFilters({ value, change }) {
       <option value="draft">Drafts</option>
       <option value="published">Published</option>
     </select></label>
-    {canFilterSessions && <label>Exam session<select value={value.session ?? ''} disabled={!sessions.rows?.length}
+    {canFilterSessions && <label>Exam session<select value={value.session ?? ''} aria-busy={!sessions.rows && !sessions.error} disabled={!sessions.rows?.length}
       onChange={event => change({ ...value, session: event.target.value })}>
       <option value="">{sessionPlaceholder}</option>
       {sessions.rows?.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
