@@ -120,6 +120,7 @@ class ReportCardQuery(SearchQuery):
 class ExamResultSerializer(serializers.ModelSerializer):
     student_name = serializers.StringRelatedField(source="enrollment.student", read_only=True)
     student_number = serializers.CharField(source="enrollment.student.student_number", read_only=True)
+    roll_no = serializers.IntegerField(source="enrollment.roll_no", read_only=True)
     exam_title = serializers.CharField(source="session.title", read_only=True)
     year_name = serializers.CharField(source="session.year.name", read_only=True)
     section_label = serializers.StringRelatedField(source="enrollment.section", read_only=True)
@@ -128,7 +129,7 @@ class ExamResultSerializer(serializers.ModelSerializer):
     class Meta:
         model = ExamResult
         fields = (
-            "id", "session", "enrollment", "student_name", "student_number", "exam_title", "total_marks", "gpa",
+            "id", "session", "enrollment", "student_name", "student_number", "roll_no", "exam_title", "total_marks", "gpa",
             "passed", "breakdown", "percentage", "calculated_at", "published_at", "published_by", "year_name", "section_label",
         )
         read_only_fields = fields

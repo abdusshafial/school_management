@@ -15,7 +15,10 @@ const cards = {
   columns: [
     column('student_name', 'Student', row => <>
       <Link className="data-link" to={String(row.id)}>{row.student_name}</Link>
-      {row.student_number && <small className="row-caption">{row.student_number}</small>}
+      {(row.student_number || row.roll_no != null) && <small className="row-caption">
+        {row.student_number && 'ID ' + row.student_number}{row.student_number && row.roll_no != null ? ' · ' : ''}
+        {row.roll_no != null && 'Roll ' + row.roll_no}
+      </small>}
     </>),
     column('exam_title', 'Exam'), column('year_name', 'School year'), column('section_label', 'Section'),
     column('total_marks', 'Total marks', row => row.percentage == null ? '—' : row.total_marks),
