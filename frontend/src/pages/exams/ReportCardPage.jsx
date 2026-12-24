@@ -23,7 +23,7 @@ export default function ReportCardPage() {
   return <>
     <div className="report-toolbar">
       <Link className="text-link" to="/exams/report-cards">All report cards</Link>
-      {displayed?.result && <button className="button primary" onClick={() => window.print()}>
+      {displayed?.result && <button type="button" className="button primary" aria-label="Print or save report card as PDF" onClick={() => window.print()}>
         <Printer size={17} />Print / Save PDF
       </button>}
     </div>
