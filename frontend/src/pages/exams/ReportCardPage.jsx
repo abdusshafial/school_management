@@ -27,7 +27,7 @@ export default function ReportCardPage() {
         <Printer size={17} />Print / Save PDF
       </button>}
     </div>
-    {displayed?.error ? <Feedback message={displayed.error} action={() => { setData(null); retry(value => value + 1) }} /> :
+    {displayed?.error ? <div role="alert"><Feedback message={displayed.error} action={() => { setData(null); retry(value => value + 1) }} /></div> :
       displayed?.result ? <ReportCard result={displayed.result} /> : <Loading label="Loading report card…" />}
   </>
 }
