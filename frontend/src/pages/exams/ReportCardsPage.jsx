@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthProvider'
 import GenerateReportForm from '../../features/exams/components/GenerateReportForm'
 import { office, teachers } from '../../routes/navigation'
 import { column } from '../fields'
+import { dateTimeLabel } from '../../components/shared/format'
 
 const cards = {
   path: 'exams/report-cards/', title: 'Report cards',
@@ -26,6 +27,7 @@ const cards = {
     column('gpa', 'GPA'),
     column('passed', 'Outcome', row => <Status tone={row.passed ? 'positive' : 'negative'}>{row.passed ? 'Passed' : 'Failed'}</Status>),
     column('published_at', 'Status', row => <Status tone={row.published_at ? 'positive' : 'neutral'}>{row.published_at ? 'Published' : 'Draft'}</Status>),
+    column('published_at', 'Published at', row => dateTimeLabel(row.published_at)),
   ],
 }
 
