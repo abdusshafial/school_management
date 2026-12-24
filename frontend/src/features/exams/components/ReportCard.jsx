@@ -5,7 +5,7 @@ export default function ReportCard({ result }) {
   const marked = result.breakdown.filter(row => row.mode !== 'rating')
   const maximum = marked.reduce((total, row) => total + Number(row.max_marks), 0)
   const absentCount = result.breakdown.filter(row => row.status === 'absent').length
-  const percentage = maximum > 0 ? (Number(result.total_marks) / maximum * 100).toFixed(1) : null
+  const percentage = result.percentage ?? (maximum > 0 ? (Number(result.total_marks) / maximum * 100).toFixed(2) : null)
   const cgpa = result.cgpa?.value != null
     ? result.cgpa.value + ' / ' + result.cgpa.scale
     : '—'
