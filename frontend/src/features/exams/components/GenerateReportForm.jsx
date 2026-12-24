@@ -74,7 +74,7 @@ export default function GenerateReportForm() {
     </div>
     {loading && <Loading label="Loading report card choices…" />}
     {empty && <p className="empty">{empty}</p>}
-    {(saveError || failure.error) && <Feedback message={saveError || failure.error} action={saveError ? undefined : failure.retry} />}
+    {(saveError || failure.error) && <div role="alert"><Feedback message={saveError || failure.error} action={saveError ? undefined : failure.retry} /></div>}
     <div className="sheet-toolbar">
       <span>{pending ? 'Calculating…' : ''}</span>
       <div className="result-actions">
