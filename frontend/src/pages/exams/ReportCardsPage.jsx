@@ -27,7 +27,7 @@ const cards = {
     column('gpa', 'GPA'),
     column('passed', 'Outcome', row => <Status tone={row.passed ? 'positive' : 'negative'}>{row.passed ? 'Passed' : 'Failed'}</Status>),
     column('published_at', 'Status', row => <Status tone={row.published_at ? 'positive' : 'neutral'}>{row.published_at ? 'Published' : 'Draft'}</Status>),
-    column('published_at', 'Published at', row => dateTimeLabel(row.published_at)),
+    column('published_at', 'Published / calculated', row => dateTimeLabel(row.published_at ?? row.calculated_at)),
   ],
 }
 
