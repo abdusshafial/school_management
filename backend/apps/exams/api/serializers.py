@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from rest_framework import serializers
 
 from django.utils import timezone
@@ -121,14 +123,24 @@ class ExamResultSerializer(serializers.ModelSerializer):
     exam_title = serializers.CharField(source="session.title", read_only=True)
     year_name = serializers.CharField(source="session.year.name", read_only=True)
     section_label = serializers.StringRelatedField(source="enrollment.section", read_only=True)
+    percentage = serializers.SerializerMethodField()
 
     class Meta:
         model = ExamResult
         fields = (
             "id", "session", "enrollment", "student_name", "student_number", "exam_title", "total_marks", "gpa",
-            "passed", "breakdown", "calculated_at", "published_at", "published_by", "year_name", "section_label",
+            "passed", "breakdown", "percentage", "calculated_at", "published_at", "published_by", "year_name", "section_label",
         )
         read_only_fields = fields
+
+    def get_percentage(self, result):
+        numeric_rows = [row for row in result.breakdown if row.get("mode") != "rating"]
+        maximum = sum((Decimal(row["max_marks"]) for row in numeric_rows), Decimal(0))
+        if not maximum:
+            return None
+        marks = sum((Decimal(row["marks"] or "0") for row in numeric_rows), Decimal(0))
+        value = (marks * 100 / maximum).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return str(value)
 
 
 class CalculateResultSerializer(serializers.Serializer):
