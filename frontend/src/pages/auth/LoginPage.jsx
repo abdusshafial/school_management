@@ -42,7 +42,7 @@ export default function LoginPage() {
       <p>Use the account provided by your school to continue.</p>
     </div>
     <form onSubmit={submit}>
-      <label htmlFor="login-username">Username<input id="login-username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false}
+      <label htmlFor="login-username">Username<input id="login-username" name="username" autoComplete="username" autoCapitalize="none" autoFocus spellCheck={false}
         autoCorrect="off" required disabled={pending} /></label>
       <label htmlFor="login-password">Password<span className="password-field">
         <input id="login-password" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required disabled={pending}
