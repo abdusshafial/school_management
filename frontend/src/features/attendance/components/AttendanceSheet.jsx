@@ -172,7 +172,7 @@ export default function AttendanceSheet() {
         </select></label>
       </div>
       <div className="sheet-toolbar">
-        <span>{changes.length} unsaved</span>
+        <span role="status" aria-live="polite">{changes.length} unsaved</span>
         <div className="record-actions">
           {changes.length > 0 && <button className="button secondary" type="button" disabled={pending} onClick={() => {
             setValues(Object.fromEntries(rows.map(row => [row.enrollment, row.status])))
