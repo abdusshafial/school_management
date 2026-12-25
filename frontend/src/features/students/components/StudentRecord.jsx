@@ -3,7 +3,7 @@ import { dateLabel } from '../../../components/shared/format'
 
 export default function StudentRecord({ student, enrollments }) {
   return <>
-    <section className="panel profile-panel">
+    <section className="panel profile-panel" aria-label="Student profile">
       <dl>
         <div><dt>Student ID</dt><dd>{student.student_number}</dd></div>
         {Object.hasOwn(student, 'date_of_birth') && <div><dt>Date of birth</dt><dd>{dateLabel(student.date_of_birth)}</dd></div>}
@@ -14,7 +14,7 @@ export default function StudentRecord({ student, enrollments }) {
         <div><dt>Status</dt><dd><Status tone={student.is_active ? 'positive' : 'neutral'}>{student.is_active ? 'Active' : 'Inactive'}</Status></dd></div>
       </dl>
     </section>
-    <section className="panel">
+    <section className="panel" aria-label="Enrollment history">
       <div className="panel-heading"><h2>Enrollment history</h2></div>
       {enrollments.length === 0 ? <div className="empty">No enrollments yet.</div> :
         <ul className="activity-list">{enrollments.map(row => <li key={row.id}>
