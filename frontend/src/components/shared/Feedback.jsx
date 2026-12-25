@@ -3,5 +3,5 @@ export function Feedback({ message, action, actionLabel = 'Try again' }) {
 }
 
 export function Loading({ label = 'Loading…' }) {
-  return <div className="empty" role="status">{label}</div>
+  return <div className="empty" role="status" aria-live="polite" aria-atomic="true">{label}</div>
 }
