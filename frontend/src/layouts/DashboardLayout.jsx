@@ -24,6 +24,9 @@ export default function DashboardLayout() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const location = useLocation()
+  useEffect(() => {
+    setMenu(false)
+  }, [location.pathname])
   const name = navigation.find(item => item.to !== '/' && location.pathname.startsWith(item.to))?.label ?? 'Dashboard'
 
   async function endSession() {
