@@ -96,7 +96,7 @@ function Records({ resource }) {
     {filterError ? <Feedback message={filterError} /> : error ? <Feedback message={error} action={() => reload(value => value + 1)} /> : !result ? <Loading /> :
       result.results.length === 0 ? <div className="empty"><FileText size={24} />{filtered ? 'No records match your filters.' : 'No records yet.'}</div> :
         <>
-          <div className="table-scroll"><table>
+          <div className="table-scroll" role="region" aria-label={resource.title + ' table'} tabIndex={0}><table>
             <thead><tr>{resource.columns.map(column => <th key={column.key} scope="col">{column.label}</th>)}{showActions && <th scope="col">Actions</th>}</tr></thead>
             <tbody>{result.results.map(row => <tr key={row.id}>
               {resource.columns.map(column => <td key={column.key}>{column.render ? column.render(row) : row[column.key] ?? '—'}</td>)}
@@ -109,7 +109,7 @@ function Records({ resource }) {
             </tr>)}</tbody>
           </table></div>
           <div className="pagination">
-            <span>{(page - 1) * pageSize + 1}–{Math.min(result.count, page * pageSize)} of {result.count}</span>
+            <span role="status" aria-live="polite">{(page - 1) * pageSize + 1}–{Math.min(result.count, page * pageSize)} of {result.count}</span>
             <label>Rows per page<select value={pageSize} onChange={event => {
               setPageSize(Number(event.target.value))
               setPage(1)
