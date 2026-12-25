@@ -51,7 +51,9 @@ export default function DashboardPage() {
       {metrics.map(({ to, icon: Icon }) => <Link to={to} className="panel metric" key={to}>
         <span className="metric-icon"><Icon size={20} /></span>
         <span className="metric-label">{metricPaths[to][1]}</span>
-        <strong>{data?.counts[to]?.toLocaleString() ?? '—'}</strong>
+        <strong aria-label={data ? `${metricPaths[to][1]}: ${data.counts[to]?.toLocaleString() ?? 'Unavailable'}` : `Loading ${metricPaths[to][1].toLowerCase()}`}>
+          {data ? data.counts[to]?.toLocaleString() ?? '—' : <span aria-hidden="true">…</span>}
+        </strong>
       </Link>)}
     </section>}
     <div className="dashboard-grid">
