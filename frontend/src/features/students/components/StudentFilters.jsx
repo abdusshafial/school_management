@@ -24,7 +24,7 @@ export default function StudentFilters({ value, change }) {
     (!value.class_id || String(section.class_id) === value.class_id) &&
     (!value.year_id || String(section.year_id) === value.year_id)
   )
-  return <div className="filters form-grid">
+  return <div className="filters form-grid" role="group" aria-label="Filter students">
     <label>School year<select value={value.year_id ?? ''} onChange={event => change({ ...value, year_id: event.target.value, section_id: '' })}>
       <option value="">All school years</option>
       {options.years.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
