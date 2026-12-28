@@ -281,3 +281,7 @@ tbody tr:hover { background: #f8fbf9; }
   .report-card .report-heading { break-after: avoid; }
   .report-card .report-totals { margin-top: .75rem; }
 }
+
+.loading-state { display: flex; flex-direction: row; }
+.loading-spinner { width: 1.1rem; height: 1.1rem; flex: none; border: 2px solid #cfe1d6; border-top-color: var(--green); border-radius: 50%; animation: loading-spin .8s linear infinite; }
+@keyframes loading-spin { to { transform: rotate(360deg); } }
