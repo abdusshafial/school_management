@@ -103,7 +103,7 @@ function Records({ resource }) {
               {showActions && <td>
                 {resource.details && <button className="button text-button" aria-label={(resource.detailsLabel ?? 'View') + ' ' + (row.full_name ?? row.label ?? row.name ?? row.title ?? row.reference ?? '#' + row.id)} onClick={() => showDetails(row)}>{resource.detailsLabel ?? 'View'}</button>}
                 {canWrite && resource.edit !== false && <button className="button text-button" aria-label={"Edit " + (row.full_name ?? row.label ?? row.name ?? row.title ?? row.reference ?? "#" + row.id)} onClick={() => edit({ record: row })}><Pencil size={15} />Edit</button>}
-                {canWrite && resource.removable && <button className="button text-button delete-action"
+                {canWrite && resource.removable && <button className="button text-button delete-action" aria-label={"Delete " + (row.full_name ?? row.label ?? row.name ?? row.title ?? row.reference ?? "#" + row.id)}
                   onClick={() => { setDeleteError(''); setRemoving(row) }}><Trash2 size={15} />Delete</button>}
               </td>}
             </tr>)}</tbody>
