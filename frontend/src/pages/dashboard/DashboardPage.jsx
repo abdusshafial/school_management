@@ -67,7 +67,7 @@ export default function DashboardPage() {
       </section>
       <section className="panel">
         <div className="panel-heading"><h2>Quick access</h2></div>
-        <div className="quick-links">{shortcuts.map(({ to, label, icon: Icon }) => <Link key={to} to={to}><Icon size={19} />{label}</Link>)}</div>
+        <nav className="quick-links" aria-label="Quick access">{shortcuts.map(({ to, label, icon: Icon }) => <Link key={to} to={to}><Icon size={19} />{label}</Link>)}</nav>
       </section>
     </div>
     {notice && <Dialog title={notice.title} close={() => setNotice(null)}><div className="notice-content">{notice.body}</div></Dialog>}
