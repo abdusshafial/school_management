@@ -116,7 +116,7 @@ function Records({ resource }) {
             }}>
               {pageSizes.map(size => <option key={size} value={size}>{size}</option>)}
             </select></label>
-            <div><button className="button secondary" disabled={!result.previous} onClick={() => setPage(value => value - 1)}>Previous</button>
+            <div><button className="button secondary" aria-label="Previous page" disabled={!result.previous} onClick={() => setPage(value => value - 1)}>Previous</button>
               <button className="button secondary" disabled={!result.next} onClick={() => setPage(value => value + 1)}>Next</button></div>
           </div>
         </>}
