@@ -117,7 +117,7 @@ function Records({ resource }) {
               {pageSizes.map(size => <option key={size} value={size}>{size}</option>)}
             </select></label>
             <div><button className="button secondary" aria-label="Previous page" disabled={!result.previous} onClick={() => setPage(value => value - 1)}>Previous</button>
-              <button className="button secondary" disabled={!result.next} onClick={() => setPage(value => value + 1)}>Next</button></div>
+              <button className="button secondary" aria-label="Next page" disabled={!result.next} onClick={() => setPage(value => value + 1)}>Next</button></nav>
           </div>
         </>}
     {editor && <RecordForm resource={resource} record={editor.record} close={() => edit(null)} saved={() => { edit(null); reload(value => value + 1) }} />}
