@@ -84,7 +84,7 @@ function Records({ resource }) {
       <div className="record-actions">
         {resource.search && <form className="search" role="search" onSubmit={submitSearch}>
           <input type="search" maxLength={160} aria-label={resource.searchLabel ?? "Search " + resource.title.toLowerCase()} placeholder={resource.searchPlaceholder ?? "Search records"} value={search} onChange={event => { setSearch(event.target.value); if (!event.target.value) { setQuery(''); setPage(1) } }} />
-          <button className="icon-button" aria-label="Search"><Search size={18} /></button>
+          <button type="submit" className="icon-button" aria-label="Search records"><Search size={18} /></button>
         </form>}
         {filtered && <button type="button" className="button secondary" onClick={clearFilters}>Clear filters</button>}
         <button type="button" className="button secondary" disabled={!result}
