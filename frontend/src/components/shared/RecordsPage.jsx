@@ -108,7 +108,7 @@ function Records({ resource }) {
               </td>}
             </tr>)}</tbody>
           </table></div>
-          <div className="pagination">
+          <nav className="pagination" aria-label="Record pages">
             <span role="status" aria-live="polite">{(page - 1) * pageSize + 1}–{Math.min(result.count, page * pageSize)} of {result.count}</span>
             <label>Rows per page<select value={pageSize} onChange={event => {
               setPageSize(Number(event.target.value))
